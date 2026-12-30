@@ -545,10 +545,7 @@ impl Context {
                     return self.supertype_of(&evaled, rhs);
                 }
                 // REVIEW: is this OK?
-                if lhs.has_unbound_var() {
-                    return true;
-                }
-                false
+                lhs.has_unbound_var()
             }
             (
                 _,
@@ -568,10 +565,7 @@ impl Context {
                 {
                     return self.supertype_of(lhs, &evaled);
                 }
-                if rhs.has_unbound_var() {
-                    return true;
-                }
-                false
+                rhs.has_unbound_var()
             }
             // true if it can be a supertype, false if it cannot (due to type constraints)
             // No type constraints are imposed here, as subsequent type decisions are made according to the possibilities
