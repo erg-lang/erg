@@ -1426,8 +1426,7 @@ impl<A: ASTBuildable> GenericASTLowerer<A> {
             .is_none_or(|kind| !kind.is_if())
             && expect.is_some_and(|subr| !subr.essential_qnames().is_empty())
         {
-            pos_args
-                .sort_by(|(_, (l, _)), (_, (r, _))| l.expr.complexity().cmp(&r.expr.complexity()));
+            pos_args.sort_by_key(|(_, (l, _))| l.expr.complexity());
         }
         let mut hir_pos_args =
             vec![hir::PosArg::new(hir::Expr::Dummy(hir::Dummy::empty())); pos_args.len()];
