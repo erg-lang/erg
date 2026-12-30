@@ -1606,7 +1606,7 @@ pub(crate) fn zip_func(mut args: ValueArgs, _ctx: &Context) -> EvalValueResult<T
         }
     };
     let mut zipped = vec![];
-    for (v1, v2) in iterable1.into_iter().zip(iterable2.into_iter()) {
+    for (v1, v2) in iterable1.into_iter().zip(iterable2) {
         zipped.push(ValueObj::Tuple(vec![v1, v2].into()));
     }
     Ok(TyParam::Value(ValueObj::List(zipped.into())))
