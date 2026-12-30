@@ -165,7 +165,7 @@ macro_rules! impl_py_iter {
 }
 
 /// Some Erg functions require additional operation by the compiler.
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OperationKind {
     Import,
@@ -212,7 +212,7 @@ pub fn fmt_lines<'a, T: NestedDisplay + 'a>(
 
 /// リテラルに実際の値が格納された構造体(定数畳み込み用)
 /// ListやDictはまた別に
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Literal {
     pub token: Token,
@@ -285,7 +285,7 @@ impl Literal {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct PosArg {
     pub expr: Expr,
@@ -313,7 +313,7 @@ impl PosArg {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct KwArg {
     pub keyword: Token,
@@ -356,7 +356,7 @@ impl KwArg {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug)]
 pub struct Args {
     pub pos_args: Vec<PosArg>,
@@ -644,7 +644,7 @@ impl Args {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Attribute {
     pub obj: Box<Expr>,
@@ -692,7 +692,7 @@ impl Attribute {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 /// e.g. obj.0, obj.1
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TupleAttribute {
@@ -741,7 +741,7 @@ impl TupleAttribute {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Subscript {
     pub obj: Box<Expr>,
@@ -852,7 +852,7 @@ impl Traversable for TypeAppArgsKind {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TypeAppArgs {
     pub l_vbar: Location,
@@ -889,7 +889,7 @@ impl TypeAppArgs {
 }
 
 /// f|T := Int|
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TypeApp {
     pub obj: Box<Expr>,
@@ -1049,7 +1049,7 @@ impl Accessor {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct NormalList {
     pub l_sqbr: Token,
@@ -1102,7 +1102,7 @@ impl NormalList {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ListWithLength {
     pub l_sqbr: Token,
@@ -1141,7 +1141,7 @@ impl ListWithLength {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ListComprehension {
     pub l_sqbr: Token,
@@ -1239,7 +1239,7 @@ impl List {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct NormalTuple {
     pub elems: Args,
@@ -1306,7 +1306,7 @@ impl Tuple {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct KeyValue {
     pub key: Expr,
@@ -1338,7 +1338,7 @@ impl KeyValue {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct NormalDict {
     pub l_brace: Token,
@@ -1376,7 +1376,7 @@ impl NormalDict {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct DictComprehension {
     pub l_brace: Token,
@@ -1491,7 +1491,7 @@ impl Traversable for ClassAttr {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ClassAttrs(Vec<ClassAttr>);
 
@@ -1525,7 +1525,7 @@ impl From<Vec<ClassAttr>> for ClassAttrs {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct RecordAttrs(Vec<Def>);
 
@@ -1572,7 +1572,7 @@ impl RecordAttrs {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct NormalRecord {
     pub l_brace: Token,
@@ -1736,7 +1736,7 @@ impl Record {
 }
 
 /// Record can be defined with shorthend/normal mixed style, i.e. {x; y=expr; z; ...}
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct MixedRecord {
     pub l_brace: Token,
@@ -1846,7 +1846,7 @@ impl RecordAttrOrIdent {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct NormalSet {
     pub l_brace: Token,
@@ -1901,7 +1901,7 @@ impl NormalSet {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct SetWithLength {
     pub l_brace: Token,
@@ -1940,7 +1940,7 @@ impl SetWithLength {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct SetComprehension {
     pub l_brace: Token,
@@ -2028,7 +2028,7 @@ impl Traversable for Set {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct BinOp {
     pub op: Token,
@@ -2095,7 +2095,7 @@ impl BinOp {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct UnaryOp {
     pub op: Token,
@@ -2150,7 +2150,7 @@ impl UnaryOp {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Call {
     pub obj: Box<Expr>,
@@ -2302,7 +2302,7 @@ impl Call {
 }
 
 /// e.g. `Data::{x = 1; y = 2}`
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct DataPack {
     pub class: Box<Expr>,
@@ -2342,7 +2342,7 @@ impl DataPack {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Block(Vec<Expr>);
 
@@ -2376,7 +2376,7 @@ impl Traversable for Block {
 impl_stream!(Block, Expr);
 impl_py_iter!(Block<Expr>, BlockIter, 0);
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Dummy {
     pub loc: Option<Location>,
@@ -2447,7 +2447,7 @@ impl Dummy {
 
 pub type ConstIdentifier = Identifier;
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstAttribute {
     pub obj: Box<ConstExpr>,
@@ -2484,7 +2484,7 @@ impl ConstAttribute {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstTupleAttribute {
     tup: Box<ConstExpr>,
@@ -2521,7 +2521,7 @@ impl ConstTupleAttribute {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstSubscript {
     obj: Box<ConstExpr>,
@@ -2628,7 +2628,7 @@ impl ConstList {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstNormalList {
     pub l_sqbr: Token,
@@ -2669,7 +2669,7 @@ impl ConstNormalList {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstListWithLength {
     pub l_sqbr: Token,
@@ -2711,7 +2711,7 @@ impl ConstListWithLength {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstNormalSet {
     pub l_brace: Token,
@@ -2746,7 +2746,7 @@ impl ConstNormalSet {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstSetComprehension {
     pub l_brace: Token,
@@ -2831,7 +2831,7 @@ impl ConstSet {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ConstKeyValue {
     pub key: ConstExpr,
@@ -2861,7 +2861,7 @@ impl ConstKeyValue {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstDict {
     l_brace: Token,
@@ -2900,7 +2900,7 @@ impl ConstDict {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstTuple {
     pub elems: ConstArgs,
@@ -2929,7 +2929,7 @@ impl ConstTuple {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstBlock(Vec<ConstExpr>);
 
@@ -2960,7 +2960,7 @@ impl ConstBlock {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug)]
 pub struct ConstDefBody {
     pub op: Token,
@@ -2999,7 +2999,7 @@ impl ConstDefBody {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstDef {
     pub ident: ConstIdentifier,
@@ -3029,7 +3029,7 @@ impl ConstDef {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug)]
 pub struct ConstLambda {
     pub sig: Box<LambdaSignature>,
@@ -3082,7 +3082,7 @@ impl ConstLambda {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstRecord {
     pub l_brace: Token,
@@ -3126,7 +3126,7 @@ impl ConstRecord {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstBinOp {
     pub op: Token,
@@ -3161,7 +3161,7 @@ impl ConstBinOp {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstUnaryOp {
     pub op: Token,
@@ -3196,7 +3196,7 @@ impl ConstUnaryOp {
 
 /// Application
 /// ex. `Vec Int` of `Option Vec Int`
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstApp {
     pub obj: Box<ConstExpr>,
@@ -3254,7 +3254,7 @@ impl ConstApp {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstTypeAsc {
     pub expr: Box<ConstExpr>,
@@ -3446,7 +3446,7 @@ impl ConstExpr {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstPosArg {
     pub expr: ConstExpr,
@@ -3468,7 +3468,7 @@ impl ConstPosArg {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstKwArg {
     pub keyword: Token,
@@ -3492,7 +3492,7 @@ impl ConstKwArg {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug)]
 pub struct ConstArgs {
     pub pos_args: Vec<ConstPosArg>,
@@ -3668,7 +3668,7 @@ impl ConstArgs {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct PolyTypeSpec {
     pub acc: ConstAccessor,
@@ -3780,7 +3780,7 @@ impl PreDeclTypeSpec {
     }
 }
 
-#[pyclass(get_all)]
+#[pyclass(get_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ParamTySpec {
     pub name: Option<Token>,
@@ -3817,7 +3817,7 @@ impl ParamTySpec {
     }
 }
 
-#[pyclass(get_all)]
+#[pyclass(get_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct DefaultParamTySpec {
     pub param: ParamTySpec,
@@ -3836,7 +3836,7 @@ impl DefaultParamTySpec {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct SubrTypeSpec {
     pub bounds: TypeBoundSpecs,
@@ -3910,7 +3910,7 @@ impl SubrTypeSpec {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ListTypeSpec {
     pub sqbrs: Option<(Token, Token)>,
@@ -3945,7 +3945,7 @@ impl ListTypeSpec {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct SetWithLenTypeSpec {
     pub ty: Box<TypeSpec>,
@@ -3969,7 +3969,7 @@ impl SetWithLenTypeSpec {
     }
 }
 
-#[pyclass(get_all)]
+#[pyclass(get_all, from_py_object)]
 #[derive(Debug, Clone)]
 pub struct TupleTypeSpec {
     pub parens: Option<(Location, Location)>,
@@ -4014,7 +4014,7 @@ impl TupleTypeSpec {
     }
 }
 
-#[pyclass(get_all)]
+#[pyclass(get_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct DictTypeSpec {
     pub braces: Option<Location>,
@@ -4051,7 +4051,7 @@ impl DictTypeSpec {
     }
 }
 
-#[pyclass(get_all)]
+#[pyclass(get_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct RecordTypeSpec {
     pub braces: Option<Location>,
@@ -4088,7 +4088,7 @@ impl RecordTypeSpec {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct RefinementTypeSpec {
     pub var: Token,
@@ -4279,7 +4279,7 @@ impl TypeSpec {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct TypeSpecWithOp {
     pub op: Token,
@@ -4369,7 +4369,7 @@ impl TypeBoundSpec {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TypeBoundSpecs(Vec<TypeBoundSpec>);
 
@@ -4387,7 +4387,7 @@ impl Locational for TypeBoundSpecs {
 
 /// デコレータは関数を返す関数オブジェクトならば何でも指定できる
 /// e.g. @(x -> x)
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Decorator(pub Expr);
 
@@ -4408,7 +4408,7 @@ impl Decorator {
 }
 
 /// symbol as a left value
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, Eq)]
 pub struct VarName(Token);
 
@@ -4550,7 +4550,7 @@ impl VarName {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Namespaces(Vec<Accessor>);
 
@@ -4697,7 +4697,7 @@ impl VisModifierSpec {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AccessModifier {
     Private, // `::`
@@ -4706,7 +4706,7 @@ pub enum AccessModifier {
     Force,   // can access any identifiers
 }
 
-#[pyclass(get_all)]
+#[pyclass(get_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Identifier {
     pub vis: VisModifierSpec,
@@ -4887,7 +4887,7 @@ impl Identifier {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug)]
 pub struct VarListPattern {
     sqbrs: Location,
@@ -4937,7 +4937,7 @@ impl VarListPattern {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug)]
 pub struct VarTuplePattern {
     pub(crate) paren: Option<(Location, Location)>,
@@ -4994,7 +4994,7 @@ impl VarTuplePattern {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct VarRecordAttr {
     pub lhs: Identifier,
@@ -5016,7 +5016,7 @@ impl VarRecordAttr {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct VarRecordAttrs {
     pub(crate) elems: Vec<VarRecordAttr>,
@@ -5041,7 +5041,7 @@ impl VarRecordAttrs {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug)]
 pub struct VarRecordPattern {
     braces: Location,
@@ -5076,7 +5076,7 @@ impl VarRecordPattern {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct VarDataPackPattern {
     // use Box to reduce the size
@@ -5194,7 +5194,7 @@ impl VarPattern {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct VarSignature {
     pub pat: VarPattern,
@@ -5300,7 +5300,7 @@ impl VarSignature {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Vars {
     pub(crate) elems: Vec<VarSignature>,
@@ -5343,7 +5343,7 @@ impl Vars {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ParamListPattern {
     pub l_sqbr: Token,
@@ -5414,7 +5414,7 @@ impl ParamListPattern {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ParamTuplePattern {
     pub elems: Params,
@@ -5461,7 +5461,7 @@ impl ParamTuplePattern {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ParamRecordAttr {
     pub lhs: Identifier,
@@ -5483,7 +5483,7 @@ impl ParamRecordAttr {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ParamRecordAttrs {
     pub(crate) elems: Vec<ParamRecordAttr>,
@@ -5517,7 +5517,7 @@ impl ParamRecordAttrs {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ParamRecordPattern {
     pub(crate) l_brace: Token,
@@ -5634,7 +5634,7 @@ impl ParamPattern {
 }
 
 /// Once the default_value is set to Some, all subsequent values must be Some
-#[pyclass(get_all)]
+#[pyclass(get_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct NonDefaultParamSignature {
     pub pat: ParamPattern,
@@ -5682,7 +5682,7 @@ impl NonDefaultParamSignature {
 }
 
 /// Once the default_value is set to Some, all subsequent values must be Some
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct DefaultParamSignature {
     pub sig: NonDefaultParamSignature,
@@ -5745,7 +5745,7 @@ impl Locational for GuardClause {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug)]
 pub struct Params {
     pub non_defaults: Vec<NonDefaultParamSignature>,
@@ -5949,7 +5949,7 @@ impl Params {
 }
 
 /// 引数を取るならTypeでもSubr扱い
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct SubrSignature {
     pub decorators: HashSet<Decorator>,
@@ -6070,7 +6070,7 @@ impl SubrSignature {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct LambdaSignature {
     pub bounds: TypeBoundSpecs,
@@ -6166,7 +6166,7 @@ impl LambdaSignature {
 
 /// Definition ID.
 /// IDs are comparable, but `Def`s with different IDs are equal if the node contents are the same.
-#[pyclass(subclass)]
+#[pyclass(subclass, from_py_object)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct DefId(pub usize);
 
@@ -6176,7 +6176,7 @@ impl DefId {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug)]
 pub struct Lambda {
     pub sig: LambdaSignature,
@@ -6351,7 +6351,7 @@ impl Signature {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, Copy)]
 pub enum AscriptionKind {
     TypeOf,
@@ -6369,7 +6369,7 @@ impl AscriptionKind {
 /// type_ascription ::= expr ':' type
 ///                   | expr '<:' type
 ///                   | expr ':>' type
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TypeAscription {
     pub expr: Box<Expr>,
@@ -6409,7 +6409,7 @@ impl TypeAscription {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum DefKind {
     Class,
@@ -6469,7 +6469,7 @@ impl DefKind {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Clone, Debug)]
 pub struct DefBody {
     pub op: Token,
@@ -6543,7 +6543,7 @@ impl DefBody {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Def {
     pub sig: Signature,
@@ -6595,7 +6595,7 @@ impl ast::Def {
 }
 
 /// This is not necessary for Erg syntax, but necessary for mapping ASTs in Python
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ReDef {
     pub attr: Accessor,
@@ -6642,7 +6642,7 @@ impl ReDef {
 ///     x = 1
 ///     f(a) = ...
 /// ```
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone)]
 pub struct Methods {
     pub id: DefId,
@@ -6708,7 +6708,7 @@ impl Methods {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ClassDef {
     pub def: Def,
@@ -6751,7 +6751,7 @@ impl ClassDef {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct PatchDef {
     pub def: Def,
@@ -6794,7 +6794,7 @@ impl PatchDef {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Compound {
     pub exprs: Vec<Expr>,
@@ -7151,7 +7151,7 @@ impl Expr {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Module(Block);
 
@@ -7233,7 +7233,7 @@ impl Module {
     }
 }
 
-#[pyclass(get_all, set_all)]
+#[pyclass(get_all, set_all, from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct AST {
     pub name: Str,
@@ -7268,7 +7268,7 @@ impl AST {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct InlineModule {
     pub input: Input,

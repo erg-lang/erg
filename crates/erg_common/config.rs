@@ -107,7 +107,7 @@ impl From<&str> for TranspileTarget {
     }
 }
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Package {
     pub name: &'static str,
