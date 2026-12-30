@@ -264,11 +264,11 @@ impl Lexer /*<'a>*/ {
     }
 
     pub fn is_valid_start_symbol_ch(c: char) -> bool {
-        c == '_' || c == '\'' || c.is_xid_start()
+        c == '_' || c == '\'' || UnicodeXID::is_xid_start(c)
     }
 
     pub fn is_valid_continue_symbol_ch(c: char) -> bool {
-        c.is_xid_continue() && !('０'..='９').contains(&c)
+        UnicodeXID::is_xid_continue(c) && !('０'..='９').contains(&c)
     }
 
     /// Detect `c` is a bidirectional overriding character.
