@@ -1,19 +1,19 @@
 use std::mem;
 
+use erg_common::Str;
 use erg_common::config::ErgConfig;
 use erg_common::dict::Dict;
 use erg_common::error::Location;
 use erg_common::set::Set;
 use erg_common::style::colors::DEBUG_MAIN;
 use erg_common::traits::{Locational, Stream};
-use erg_common::Str;
 use erg_common::{impl_display_from_debug, log};
 use erg_parser::ast::{ParamPattern, VarName};
 
 use crate::ty::{HasType, Ownership, Visibility};
 
 use crate::error::{OwnershipError, OwnershipErrors};
-use crate::hir::{self, Accessor, Block, Def, Expr, Identifier, List, Signature, Tuple, HIR};
+use crate::hir::{self, Accessor, Block, Def, Expr, HIR, Identifier, List, Signature, Tuple};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum WrapperKind {
@@ -115,20 +115,20 @@ impl OwnershipChecker {
                             self.define_param(name);
                         }
                     }
-                    if let Some(var) = var_params {
-                        if let ParamPattern::VarName(name) = &var.raw.pat {
-                            self.define_param(name);
-                        }
+                    if let Some(var) = var_params
+                        && let ParamPattern::VarName(name) = &var.raw.pat
+                    {
+                        self.define_param(name);
                     }
                     for param in d_params {
                         if let ParamPattern::VarName(name) = &param.sig.raw.pat {
                             self.define_param(name);
                         }
                     }
-                    if let Some(kw_var) = kw_var {
-                        if let ParamPattern::VarName(name) = &kw_var.raw.pat {
-                            self.define_param(name);
-                        }
+                    if let Some(kw_var) = kw_var
+                        && let ParamPattern::VarName(name) = &kw_var.raw.pat
+                    {
+                        self.define_param(name);
                     }
                 }
                 self.check_block(&def.body.block);

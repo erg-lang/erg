@@ -1,6 +1,7 @@
 use std::mem;
 use std::ops::Drop;
 
+use OpKind::*;
 use erg_common::consts::DEBUG_MODE;
 use erg_common::dict::Dict;
 use erg_common::error::Location;
@@ -9,9 +10,8 @@ use erg_common::log;
 use erg_common::set::Set;
 use erg_common::shared::Shared;
 use erg_common::traits::{Locational, Stream};
-use erg_common::{dict, fmt_vec, fn_name, set, set_recursion_limit, Triple};
 use erg_common::{ArcArray, Str};
-use OpKind::*;
+use erg_common::{Triple, dict, fmt_vec, fn_name, set, set_recursion_limit};
 
 use erg_parser::ast::Dict as AstDict;
 use erg_parser::ast::Set as AstSet;
@@ -219,7 +219,7 @@ impl<'c> Substituter<'c> {
                     if sup.qual_name() == qt.qual_name() {
                         let mut child = Self::new(ctx);
                         let sup_tps = sup.typarams();
-                        for (sup_tp, stp) in sup_tps.into_iter().zip(stps.into_iter()) {
+                        for (sup_tp, stp) in sup_tps.into_iter().zip(stps) {
                             let _ = child.substitute_typaram(sup_tp, stp);
                         }
                         if st == &sup {
@@ -246,7 +246,7 @@ impl<'c> Substituter<'c> {
         }
         let mut self_ = Self::new(ctx);
         let mut errs = EvalErrors::empty();
-        for (qtp, stp) in qtps.into_iter().zip(stps.into_iter()) {
+        for (qtp, stp) in qtps.into_iter().zip(stps) {
             if let Err(err) = self_.substitute_typaram(qtp, stp) {
                 errs.extend(err);
             }
@@ -303,7 +303,7 @@ impl<'c> Substituter<'c> {
                     if sup.qual_name() == qt.qual_name() {
                         let mut child = Self::new(ctx);
                         let sup_tps = sup.typarams();
-                        for (sup_tp, stp) in sup_tps.into_iter().zip(stps.into_iter()) {
+                        for (sup_tp, stp) in sup_tps.into_iter().zip(stps) {
                             let _ = child.overwrite_typaram(sup_tp, stp);
                         }
                         if st == &sup {
@@ -330,7 +330,7 @@ impl<'c> Substituter<'c> {
         }
         let mut self_ = Self::new(ctx);
         let mut errs = EvalErrors::empty();
-        for (qtp, stp) in qtps.into_iter().zip(stps.into_iter()) {
+        for (qtp, stp) in qtps.into_iter().zip(stps) {
             if let Err(err) = self_.overwrite_typaram(qtp, stp) {
                 errs.extend(err);
             }
@@ -357,16 +357,12 @@ impl<'c> Substituter<'c> {
                 let tps = stp.typarams();
                 debug_assert_eq!(args.len(), tps.len());
                 let mut errs = EvalErrors::empty();
-                for (qtp, stp) in args.iter().zip(tps.into_iter()) {
+                for (qtp, stp) in args.iter().zip(tps) {
                     if let Err(err) = self.substitute_typaram(qtp.clone(), stp) {
                         errs.extend(err);
                     }
                 }
-                if !errs.is_empty() {
-                    Err(errs)
-                } else {
-                    Ok(())
-                }
+                if !errs.is_empty() { Err(errs) } else { Ok(()) }
             }
             _ => Ok(()),
         }
@@ -449,16 +445,12 @@ impl<'c> Substituter<'c> {
                 let tps = stp.typarams();
                 debug_assert_eq!(args.len(), tps.len());
                 let mut errs = EvalErrors::empty();
-                for (qtp, stp) in args.iter().zip(tps.into_iter()) {
+                for (qtp, stp) in args.iter().zip(tps) {
                     if let Err(err) = self.overwrite_typaram(qtp.clone(), stp) {
                         errs.extend(err);
                     }
                 }
-                if !errs.is_empty() {
-                    Err(errs)
-                } else {
-                    Ok(())
-                }
+                if !errs.is_empty() { Err(errs) } else { Ok(()) }
             }
             _ => Ok(()),
         }
@@ -588,12 +580,11 @@ impl Context {
                     if let Ok(attr) = self.eval_attr(obj.clone(), &attr.ident) {
                         return Err((attr, err));
                     }
-                    if let Expr::Accessor(acc) = attr.obj.as_ref() {
-                        if let Some(mod_ctx) = self.get_mod_ctx_from_acc(acc) {
-                            if let Ok(obj) = mod_ctx.eval_const_ident(&attr.ident) {
-                                return Ok(obj);
-                            }
-                        }
+                    if let Expr::Accessor(acc) = attr.obj.as_ref()
+                        && let Some(mod_ctx) = self.get_mod_ctx_from_acc(acc)
+                        && let Ok(obj) = mod_ctx.eval_const_ident(&attr.ident)
+                    {
+                        return Ok(obj);
                     }
                     Err((obj, err))
                 }
@@ -653,16 +644,16 @@ impl Context {
         if let Some(val) = obj.try_get_attr(&field) {
             return Ok(val);
         }
-        if let ValueObj::Type(t) = &obj {
-            if let Some(sups) = self.get_nominal_super_type_ctxs(t.typ()) {
-                for ctx in sups {
-                    if let Some(val) = ctx.consts.get(ident.inspect()) {
-                        return Ok(val.clone());
-                    }
-                    for methods in ctx.methods_list.iter() {
-                        if let Some(v) = methods.consts.get(ident.inspect()) {
-                            return Ok(v.clone());
-                        }
+        if let ValueObj::Type(t) = &obj
+            && let Some(sups) = self.get_nominal_super_type_ctxs(t.typ())
+        {
+            for ctx in sups {
+                if let Some(val) = ctx.consts.get(ident.inspect()) {
+                    return Ok(val.clone());
+                }
+                for methods in ctx.methods_list.iter() {
+                    if let Some(v) = methods.consts.get(ident.inspect()) {
+                        return Ok(v.clone());
                     }
                 }
             }
@@ -943,7 +934,7 @@ impl Context {
                     )),
                 )
             }),
-            ConstSubr::Gen(gen) => gen.call(args, self).map_err(|mut e| {
+            ConstSubr::Gen(generator) => generator.call(args, self).map_err(|mut e| {
                 if e.core.loc.is_unknown() {
                     e.core.loc = loc.loc();
                 }
@@ -2388,13 +2379,12 @@ impl Context {
                         }
                     };
                 }
-                if let Some(ValueObj::Subr(subr)) = self.rec_get_const_obj(&name) {
-                    if let Ok(args) = self.convert_args(None, subr, params.clone(), t_loc) {
-                        let ret = self.call(subr.clone(), args, t_loc);
-                        if let Some(t) = ret.ok().and_then(|tp| self.convert_tp_into_type(tp).ok())
-                        {
-                            return Ok(t);
-                        }
+                if let Some(ValueObj::Subr(subr)) = self.rec_get_const_obj(&name)
+                    && let Ok(args) = self.convert_args(None, subr, params.clone(), t_loc)
+                {
+                    let ret = self.call(subr.clone(), args, t_loc);
+                    if let Some(t) = ret.ok().and_then(|tp| self.convert_tp_into_type(tp).ok()) {
+                        return Ok(t);
                     }
                 }
                 let t = poly(name, params);
@@ -2591,15 +2581,15 @@ impl Context {
             }
             for methods in ty_ctx.methods_list.iter() {
                 match (&methods.typ, &opt_sup) {
-                    (ClassDefType::ImplTrait { impl_trait, .. }, Some(sup)) => {
-                        if !self.supertype_of(impl_trait, sup) {
-                            continue;
-                        }
+                    (ClassDefType::ImplTrait { impl_trait, .. }, Some(sup))
+                        if !self.supertype_of(impl_trait, sup) =>
+                    {
+                        continue;
                     }
-                    (ClassDefType::ImplTrait { impl_trait, .. }, None) => {
-                        if !self.supertype_of(impl_trait, &sub) {
-                            continue;
-                        }
+                    (ClassDefType::ImplTrait { impl_trait, .. }, None)
+                        if !self.supertype_of(impl_trait, &sub) =>
+                    {
+                        continue;
                     }
                     _ => {}
                 }
@@ -2618,30 +2608,31 @@ impl Context {
                 }
             }
         }
-        if let Some((sub, sup)) = lhs.as_free().and_then(|fv| fv.get_subsup()) {
-            if self.is_trait(&sup) && !self.trait_impl_exists(&sub, &sup) {
-                // link to `Never..Obj` to prevent double errors from being reported
-                lhs.destructive_link(&bounded(Never, Type::Obj));
-                let sub = if cfg!(feature = "debug") {
-                    sub
-                } else {
-                    self.coerce(sub, t_loc)?
-                };
-                let sup = if cfg!(feature = "debug") {
-                    sup
-                } else {
-                    self.coerce(sup, t_loc)?
-                };
-                return Err(EvalErrors::from(EvalError::no_trait_impl_error(
-                    self.cfg.input.clone(),
-                    line!() as usize,
-                    &sub,
-                    &sup,
-                    t_loc.loc(),
-                    self.caused_by(),
-                    self.get_simple_type_mismatch_hint(&sup, &sub),
-                )));
-            }
+        if let Some((sub, sup)) = lhs.as_free().and_then(|fv| fv.get_subsup())
+            && self.is_trait(&sup)
+            && !self.trait_impl_exists(&sub, &sup)
+        {
+            // link to `Never..Obj` to prevent double errors from being reported
+            lhs.destructive_link(&bounded(Never, Type::Obj));
+            let sub = if cfg!(feature = "debug") {
+                sub
+            } else {
+                self.coerce(sub, t_loc)?
+            };
+            let sup = if cfg!(feature = "debug") {
+                sup
+            } else {
+                self.coerce(sup, t_loc)?
+            };
+            return Err(EvalErrors::from(EvalError::no_trait_impl_error(
+                self.cfg.input.clone(),
+                line!() as usize,
+                &sub,
+                &sup,
+                t_loc.loc(),
+                self.caused_by(),
+                self.get_simple_type_mismatch_hint(&sup, &sub),
+            )));
         }
         // if the target can't be found in the supertype, the type will be dereferenced.
         // In many cases, it is still better to determine the type variable than if the target is not found.
@@ -2676,10 +2667,9 @@ impl Context {
         if let Some(ctx) = lhs.qual_name().and_then(|name| {
             self.get_same_name_context(&name)
                 .or_else(|| self.get_mod(&name))
-        }) {
-            if let Some(value) = ctx.rec_get_const_obj(&rhs) {
-                return Ok(TyParam::value(value.clone()));
-            }
+        }) && let Some(value) = ctx.rec_get_const_obj(&rhs)
+        {
+            return Ok(TyParam::value(value.clone()));
         }
         let ty_ctxs = match self
             .get_tp_t(&lhs)
@@ -3380,10 +3370,8 @@ impl Context {
             // opt_sup: Add(?T), methods.impl_of(): Add(Int)
             // opt_sup: Add([Int; 2]), methods.impl_of(): Add([T; M])
             match (&opt_sup, methods.impl_of()) {
-                (Some(sup), Some(trait_)) => {
-                    if !self.supertype_of(&trait_, sup) {
-                        return Triple::None;
-                    }
+                (Some(sup), Some(trait_)) if !self.supertype_of(&trait_, sup) => {
+                    return Triple::None;
                 }
                 _ => {}
             }
@@ -3856,32 +3844,32 @@ impl Context {
                 }
             }
         }
-        if let TyParam::FreeVar(fv) = &lhs {
-            if let Some((sub, sup)) = fv.get_subsup() {
-                if self.is_trait(&sup) && !self.trait_impl_exists(&sub, &sup) {
-                    // to prevent double error reporting
-                    lhs.destructive_link(&TyParam::t(Never));
-                    let sub = if cfg!(feature = "debug") {
-                        sub
-                    } else {
-                        self.readable_type(sub)
-                    };
-                    let sup = if cfg!(feature = "debug") {
-                        sup
-                    } else {
-                        self.readable_type(sup)
-                    };
-                    return Err(EvalErrors::from(EvalError::no_trait_impl_error(
-                        self.cfg.input.clone(),
-                        line!() as usize,
-                        &sub,
-                        &sup,
-                        t_loc.loc(),
-                        self.caused_by(),
-                        self.get_simple_type_mismatch_hint(&sup, &sub),
-                    )));
-                }
-            }
+        if let TyParam::FreeVar(fv) = &lhs
+            && let Some((sub, sup)) = fv.get_subsup()
+            && self.is_trait(&sup)
+            && !self.trait_impl_exists(&sub, &sup)
+        {
+            // to prevent double error reporting
+            lhs.destructive_link(&TyParam::t(Never));
+            let sub = if cfg!(feature = "debug") {
+                sub
+            } else {
+                self.readable_type(sub)
+            };
+            let sup = if cfg!(feature = "debug") {
+                sup
+            } else {
+                self.readable_type(sup)
+            };
+            return Err(EvalErrors::from(EvalError::no_trait_impl_error(
+                self.cfg.input.clone(),
+                line!() as usize,
+                &sub,
+                &sup,
+                t_loc.loc(),
+                self.caused_by(),
+                self.get_simple_type_mismatch_hint(&sup, &sub),
+            )));
         }
         // if the target can't be found in the supertype, the type will be dereferenced.
         // In many cases, it is still better to determine the type variable than if the target is not found.
@@ -3933,32 +3921,32 @@ impl Context {
                 }
             }
         }
-        if let TyParam::FreeVar(fv) = &lhs {
-            if let Some((sub, sup)) = fv.get_subsup() {
-                if self.is_trait(&sup) && !self.trait_impl_exists(&sub, &sup) {
-                    // to prevent double error reporting
-                    lhs.destructive_link(&TyParam::t(Never));
-                    let sub = if cfg!(feature = "debug") {
-                        sub
-                    } else {
-                        self.readable_type(sub)
-                    };
-                    let sup = if cfg!(feature = "debug") {
-                        sup
-                    } else {
-                        self.readable_type(sup)
-                    };
-                    return Err(EvalErrors::from(EvalError::no_trait_impl_error(
-                        self.cfg.input.clone(),
-                        line!() as usize,
-                        &sub,
-                        &sup,
-                        t_loc.loc(),
-                        self.caused_by(),
-                        self.get_simple_type_mismatch_hint(&sup, &sub),
-                    )));
-                }
-            }
+        if let TyParam::FreeVar(fv) = &lhs
+            && let Some((sub, sup)) = fv.get_subsup()
+            && self.is_trait(&sup)
+            && !self.trait_impl_exists(&sub, &sup)
+        {
+            // to prevent double error reporting
+            lhs.destructive_link(&TyParam::t(Never));
+            let sub = if cfg!(feature = "debug") {
+                sub
+            } else {
+                self.readable_type(sub)
+            };
+            let sup = if cfg!(feature = "debug") {
+                sup
+            } else {
+                self.readable_type(sup)
+            };
+            return Err(EvalErrors::from(EvalError::no_trait_impl_error(
+                self.cfg.input.clone(),
+                line!() as usize,
+                &sub,
+                &sup,
+                t_loc.loc(),
+                self.caused_by(),
+                self.get_simple_type_mismatch_hint(&sup, &sub),
+            )));
         }
         // if the target can't be found in the supertype, the type will be dereferenced.
         // In many cases, it is still better to determine the type variable than if the target is not found.
@@ -4286,14 +4274,13 @@ impl Context {
                 })
                 .or_else(|| {
                     let namespace = p.namespace();
-                    if let Some(namespace) = self.get_namespace(&namespace) {
-                        if namespace.name != self.name {
-                            if let Some(typ) = p.local_name().and_then(|name| {
-                                namespace.get_tp_t(&TyParam::app(name, args.clone())).ok()
-                            }) {
-                                return Some(typ);
-                            }
-                        }
+                    if let Some(namespace) = self.get_namespace(&namespace)
+                        && namespace.name != self.name
+                        && let Some(typ) = p.local_name().and_then(|name| {
+                            namespace.get_tp_t(&TyParam::app(name, args.clone())).ok()
+                        })
+                    {
+                        return Some(typ);
                     }
                     None
                 })

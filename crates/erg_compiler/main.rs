@@ -6,13 +6,13 @@ use erg_common::config::{ErgConfig, ErgMode::*};
 use erg_common::spawn::exec_new_thread;
 use erg_common::traits::{ExitStatus, Runnable};
 
+use erg_compiler::Compiler;
 use erg_compiler::build_package::{PackageBuilder, PackageTypeChecker};
 use erg_compiler::transpile::Transpiler;
 use erg_compiler::ty::deserialize::Deserializer;
-use erg_compiler::Compiler;
 
-use erg_parser::lex::LexerRunner;
 use erg_parser::ParserRunner;
+use erg_parser::lex::LexerRunner;
 
 fn run() {
     let cfg = ErgConfig::parse();

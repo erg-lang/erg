@@ -1,6 +1,6 @@
 //! test module for `Context`
-use erg_common::traits::StructuralEq;
 use erg_common::Str;
+use erg_common::traits::StructuralEq;
 
 use crate::ty::constructors::{func1, mono, mono_q, poly, refinement, ty_tp};
 use crate::ty::free::Constraint;
@@ -75,11 +75,7 @@ impl Context {
                 min = self.min(&min, &pair.sub_type).unwrap_or(&min).clone();
             }
         }
-        if min == Nat {
-            Ok(())
-        } else {
-            Err(())
-        }
+        if min == Nat { Ok(()) } else { Err(()) }
     }
 
     pub fn test_instantiation_and_generalization(&self) -> Result<(), ()> {

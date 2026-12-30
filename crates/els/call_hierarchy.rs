@@ -13,7 +13,7 @@ use lsp_types::{
 use crate::_log;
 use crate::server::{ELSResult, RedirectableStdout, Server};
 use crate::symbol::symbol_kind;
-use crate::util::{abs_loc_to_lsp_loc, loc_to_pos, NormalizedUrl};
+use crate::util::{NormalizedUrl, abs_loc_to_lsp_loc, loc_to_pos};
 
 fn hierarchy_item(name: String, vi: &VarInfo) -> Option<CallHierarchyItem> {
     let loc = abs_loc_to_lsp_loc(&vi.def_loc)?;
@@ -54,19 +54,19 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
                 let Some(pos) = loc_to_pos(referrer_loc.loc) else {
                     continue;
                 };
-                if let Some(def) = self.get_min::<Def>(&uri, pos) {
-                    if def.sig.is_subr() {
-                        let Some(from) =
-                            hierarchy_item(def.sig.inspect().to_string(), &def.sig.ident().vi)
-                        else {
-                            continue;
-                        };
-                        let call = CallHierarchyIncomingCall {
-                            from,
-                            from_ranges: vec![],
-                        };
-                        res.push(call);
-                    }
+                if let Some(def) = self.get_min::<Def>(&uri, pos)
+                    && def.sig.is_subr()
+                {
+                    let Some(from) =
+                        hierarchy_item(def.sig.inspect().to_string(), &def.sig.ident().vi)
+                    else {
+                        continue;
+                    };
+                    let call = CallHierarchyIncomingCall {
+                        from,
+                        from_ranges: vec![],
+                    };
+                    res.push(call);
                 }
             }
         }
@@ -196,13 +196,13 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
         let mut res = vec![];
         let uri = NormalizedUrl::new(params.text_document_position_params.text_document.uri);
         let pos = params.text_document_position_params.position;
-        if let Some(token) = self.file_cache.get_symbol(&uri, pos) {
-            if let Some(vi) = self.get_definition(&uri, &token)? {
-                let Some(item) = hierarchy_item(token.content.to_string(), &vi) else {
-                    return Ok(None);
-                };
-                res.push(item);
-            }
+        if let Some(token) = self.file_cache.get_symbol(&uri, pos)
+            && let Some(vi) = self.get_definition(&uri, &token)?
+        {
+            let Some(item) = hierarchy_item(token.content.to_string(), &vi) else {
+                return Ok(None);
+            };
+            res.push(item);
         }
         Ok(Some(res))
     }

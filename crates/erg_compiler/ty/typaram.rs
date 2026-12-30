@@ -6,7 +6,7 @@ use erg_common::consts::DEBUG_MODE;
 use erg_common::dict::Dict;
 use erg_common::set::Set;
 use erg_common::traits::{LimitedDisplay, StructuralEq};
-use erg_common::{dict, ref_addr_eq, set, Str};
+use erg_common::{Str, dict, ref_addr_eq, set};
 
 use erg_parser::ast::ConstLambda;
 use erg_parser::token::TokenKind;
@@ -15,11 +15,11 @@ use crate::context::eval::UndoableLinkedList;
 
 use super::constructors::int_interval;
 use super::free::{
-    CanbeFree, Constraint, FreeKind, FreeTyParam, FreeTyVar, HasLevel, Level, GENERIC_LEVEL,
+    CanbeFree, Constraint, FreeKind, FreeTyParam, FreeTyVar, GENERIC_LEVEL, HasLevel, Level,
 };
 use super::value::ValueObj;
+use super::{CONTAINER_OMIT_THRESHOLD, Type};
 use super::{Field, ParamTy, ReplaceTable, SharedFrees};
-use super::{Type, CONTAINER_OMIT_THRESHOLD};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
@@ -1944,10 +1944,10 @@ impl TyParam {
         match self {
             TyParam::FreeVar(fv) if fv.is_linked() => f(fv.unwrap_linked()),
             TyParam::FreeVar(fv) if fv.get_type().is_some() => {
-                if let Some(id) = fv.unbound_id() {
-                    if let Some(tp) = tvs.get_tp(id) {
-                        return tp;
-                    }
+                if let Some(id) = fv.unbound_id()
+                    && let Some(tp) = tvs.get_tp(id)
+                {
+                    return tp;
                 }
                 let typ = fv.get_type().unwrap();
                 let new_typ = typ.clone().map_tp(f, tvs);
@@ -2019,10 +2019,10 @@ impl TyParam {
         match self {
             TyParam::FreeVar(fv) if fv.is_linked() => fv.unwrap_linked().map_t(f, tvs),
             TyParam::FreeVar(fv) if fv.get_type().is_some() => {
-                if let Some(id) = fv.unbound_id() {
-                    if let Some(tp) = tvs.get_tp(id) {
-                        return tp;
-                    }
+                if let Some(id) = fv.unbound_id()
+                    && let Some(tp) = tvs.get_tp(id)
+                {
+                    return tp;
                 }
                 let typ = fv.get_type().unwrap();
                 let new_typ = f(typ.clone());

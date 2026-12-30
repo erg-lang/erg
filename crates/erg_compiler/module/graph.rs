@@ -6,7 +6,7 @@ use erg_common::pathutil::NormalizedPathBuf;
 use erg_common::set;
 use erg_common::set::Set;
 use erg_common::shared::{MappedRwLockReadGuard, RwLockReadGuard, Shared};
-use erg_common::tsort::{tsort, Graph, Node, TopoSortError};
+use erg_common::tsort::{Graph, Node, TopoSortError, tsort};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum IncRefError {

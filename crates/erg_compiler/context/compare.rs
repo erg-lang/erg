@@ -7,8 +7,8 @@ use erg_common::dict::Dict;
 use erg_common::set::Set;
 use erg_common::style::colors::DEBUG_ERROR;
 use erg_common::traits::StructuralEq;
-use erg_common::{assume_unreachable, fmt_vec, log, set, set_recursion_limit};
 use erg_common::{Str, Triple};
+use erg_common::{assume_unreachable, fmt_vec, log, set, set_recursion_limit};
 
 use crate::context::eval::UndoableLinkedList;
 use crate::context::initialize::const_func::sub_tpdict_get;
@@ -35,8 +35,8 @@ pub enum Credibility {
 
 use Credibility::*;
 
-use super::eval::Substituter;
 use super::ContextKind;
+use super::eval::Substituter;
 
 impl Context {
     pub(crate) fn eq_tp(&self, lhs: &TyParam, rhs: &TyParam) -> bool {
@@ -80,10 +80,10 @@ impl Context {
                     && largs
                         .iter()
                         .zip(rargs.iter())
-                        .all(|(l, r)| self.eq_tp(l, r))
+                        .all(|(l, r)| self.eq_tp(l, r));
             }
             (TyParam::FreeVar(fv), other) | (other, TyParam::FreeVar(fv)) if fv.is_linked() => {
-                return self.eq_tp(&fv.get_linked().unwrap(), other)
+                return self.eq_tp(&fv.get_linked().unwrap(), other);
             }
             (TyParam::FreeVar(fv), other) | (other, TyParam::FreeVar(fv))
                 if fv.get_type().is_some() =>
@@ -265,12 +265,11 @@ impl Context {
 
     fn _find_compatible_glue_patch(&self, sup: &Type, sub: &Type) -> Option<&Context> {
         for patch in self.all_patches().into_iter() {
-            if let ContextKind::GluePatch(tr_impl) = &patch.kind {
-                if self.subtype_of(sub, &tr_impl.sub_type)
-                    && self.subtype_of(&tr_impl.sup_trait, sup)
-                {
-                    return Some(patch);
-                }
+            if let ContextKind::GluePatch(tr_impl) = &patch.kind
+                && self.subtype_of(sub, &tr_impl.sub_type)
+                && self.subtype_of(&tr_impl.sup_trait, sup)
+            {
+                return Some(patch);
             }
         }
         None
@@ -316,10 +315,8 @@ impl Context {
                     (Absolutely, true) => {
                         return (Absolutely, true);
                     }
-                    (Maybe, _) => {
-                        if self.structural_supertype_of(lhs, rhs_sup) {
-                            return (Absolutely, true);
-                        }
+                    (Maybe, _) if self.structural_supertype_of(lhs, rhs_sup) => {
+                        return (Absolutely, true);
                     }
                     _ => {}
                 }
@@ -541,16 +538,12 @@ impl Context {
                     args.clone(),
                     self.level,
                     &(),
-                ) {
-                    if lhs != &evaled {
-                        return self.supertype_of(&evaled, rhs);
-                    }
+                ) && lhs != &evaled
+                {
+                    return self.supertype_of(&evaled, rhs);
                 }
                 // REVIEW: is this OK?
-                if lhs.has_unbound_var() {
-                    return true;
-                }
-                false
+                lhs.has_unbound_var()
             }
             (
                 _,
@@ -566,15 +559,11 @@ impl Context {
                     args.clone(),
                     self.level,
                     &(),
-                ) {
-                    if &evaled != rhs {
-                        return self.supertype_of(lhs, &evaled);
-                    }
+                ) && &evaled != rhs
+                {
+                    return self.supertype_of(lhs, &evaled);
                 }
-                if rhs.has_unbound_var() {
-                    return true;
-                }
-                false
+                rhs.has_unbound_var()
             }
             // true if it can be a supertype, false if it cannot (due to type constraints)
             // No type constraints are imposed here, as subsequent type decisions are made according to the possibilities
@@ -816,10 +805,10 @@ impl Context {
             (Refinement(l), r) => {
                 if let Some(r) = r.to_singleton() {
                     return self.structural_supertype_of(lhs, &Type::Refinement(r));
-                } else if let Some(l) = self.refinement_to_poly(l) {
-                    if &l != lhs {
-                        return self.supertype_of(&l, r);
-                    }
+                } else if let Some(l) = self.refinement_to_poly(l)
+                    && &l != lhs
+                {
+                    return self.supertype_of(&l, r);
                 }
                 if l.pred.mentions(&l.var) {
                     match l.pred.can_be_false() {
@@ -1189,10 +1178,9 @@ impl Context {
                 }
                 if let Some((sup_var, sub_var)) =
                     sup_l.var_params.as_ref().zip(sub_l.var_params.as_ref())
+                    && !self.subtype_of(sup_var.typ(), sub_var.typ())
                 {
-                    if !self.subtype_of(sup_var.typ(), sub_var.typ()) {
-                        return false;
-                    }
+                    return false;
                 }
                 for (sup_d, sub_d) in sup_l.d_params.iter().zip(sub_l.d_params.iter()) {
                     if !self.subtype_of(sup_d.typ(), sub_d.typ()) {
@@ -1203,10 +1191,9 @@ impl Context {
                     .kw_var_params
                     .as_ref()
                     .zip(sub_l.kw_var_params.as_ref())
+                    && !self.subtype_of(sup_kw_var.typ(), sub_kw_var.typ())
                 {
-                    if !self.subtype_of(sup_kw_var.typ(), sub_kw_var.typ()) {
-                        return false;
-                    }
+                    return false;
                 }
                 true
             }
@@ -1270,20 +1257,18 @@ impl Context {
             (TyParam::ProjCall { obj, attr, args }, _) => {
                 if let Ok(evaled) =
                     self.eval_proj_call(obj.as_ref().clone(), attr.clone(), args.clone(), &())
+                    && sup_p != &evaled
                 {
-                    if sup_p != &evaled {
-                        return self.supertype_of_tp(&evaled, sub_p, variance);
-                    }
+                    return self.supertype_of_tp(&evaled, sub_p, variance);
                 }
                 false
             }
             (_, TyParam::ProjCall { obj, attr, args }) => {
                 if let Ok(evaled) =
                     self.eval_proj_call(obj.as_ref().clone(), attr.clone(), args.clone(), &())
+                    && sub_p != &evaled
                 {
-                    if sub_p != &evaled {
-                        return self.supertype_of_tp(sup_p, &evaled, variance);
-                    }
+                    return self.supertype_of_tp(sup_p, &evaled, variance);
                 }
                 false
             }
@@ -1642,22 +1627,16 @@ impl Context {
             (TyParam::List(l), TyParam::List(r)) => {
                 let mut tps = vec![];
                 for (l, r) in l.iter().zip(r.iter()) {
-                    if let Some(tp) = self.union_tp(l, r) {
-                        tps.push(tp);
-                    } else {
-                        return None;
-                    }
+                    let tp = self.union_tp(l, r)?;
+                    tps.push(tp);
                 }
                 Some(TyParam::List(tps))
             }
             (TyParam::Tuple(l), TyParam::Tuple(r)) => {
                 let mut tps = vec![];
                 for (l, r) in l.iter().zip(r.iter()) {
-                    if let Some(tp) = self.union_tp(l, r) {
-                        tps.push(tp);
-                    } else {
-                        return None;
-                    }
+                    let tp = self.union_tp(l, r)?;
+                    tps.push(tp);
                 }
                 Some(TyParam::Tuple(tps))
             }
@@ -1672,15 +1651,9 @@ impl Context {
             (TyParam::Record(l), TyParam::Record(r)) if l.len() == 1 && r.len() == 1 => {
                 let mut tps = Dict::new();
                 for (l_k, l_v) in l.iter() {
-                    if let Some(r_v) = r.get(l_k) {
-                        if let Some(tp) = self.union_tp(l_v, r_v) {
-                            tps.insert(l_k.clone(), tp);
-                        } else {
-                            return None;
-                        }
-                    } else {
-                        return None;
-                    }
+                    let r_v = r.get(l_k)?;
+                    let tp = self.union_tp(l_v, r_v)?;
+                    tps.insert(l_k.clone(), tp);
                 }
                 Some(TyParam::Record(tps))
             }
@@ -1712,11 +1685,8 @@ impl Context {
                 debug_assert_eq!(las.len(), ras.len());
                 let mut unified_args = vec![];
                 for (lp, rp) in las.iter().zip(ras.iter()) {
-                    if let Some(union) = self.union_tp(lp, rp) {
-                        unified_args.push(union);
-                    } else {
-                        return None;
-                    }
+                    let union = self.union_tp(lp, rp)?;
+                    unified_args.push(union);
                 }
                 Some(TyParam::app(ln.clone(), unified_args))
             }
@@ -1742,8 +1712,8 @@ impl Context {
             if self.supertype_of(&t, elem) {
                 return union.clone();
             } /* else if ors.contains(&t) && self.subtype_of(&t, elem) {
-                return constructors::ors(ors.exclude(&t).include(elem.clone()));
-              } */
+            return constructors::ors(ors.exclude(&t).include(elem.clone()));
+            } */
         }
         or(union.clone(), elem.clone())
     }
@@ -1955,22 +1925,16 @@ impl Context {
             (TyParam::List(l), TyParam::List(r)) => {
                 let mut tps = vec![];
                 for (l, r) in l.iter().zip(r.iter()) {
-                    if let Some(tp) = self.intersection_tp(l, r) {
-                        tps.push(tp);
-                    } else {
-                        return None;
-                    }
+                    let tp = self.intersection_tp(l, r)?;
+                    tps.push(tp);
                 }
                 Some(TyParam::List(tps))
             }
             (TyParam::Tuple(l), TyParam::Tuple(r)) => {
                 let mut tps = vec![];
                 for (l, r) in l.iter().zip(r.iter()) {
-                    if let Some(tp) = self.intersection_tp(l, r) {
-                        tps.push(tp);
-                    } else {
-                        return None;
-                    }
+                    let tp = self.intersection_tp(l, r)?;
+                    tps.push(tp);
                 }
                 Some(TyParam::Tuple(tps))
             }
@@ -1985,15 +1949,9 @@ impl Context {
             (TyParam::Record(l), TyParam::Record(r)) if l.len() == 1 && r.len() == 1 => {
                 let mut tps = Dict::new();
                 for (l_k, l_v) in l.iter() {
-                    if let Some(r_v) = r.get(l_k) {
-                        if let Some(tp) = self.intersection_tp(l_v, r_v) {
-                            tps.insert(l_k.clone(), tp);
-                        } else {
-                            return None;
-                        }
-                    } else {
-                        return None;
-                    }
+                    let r_v = r.get(l_k)?;
+                    let tp = self.intersection_tp(l_v, r_v)?;
+                    tps.insert(l_k.clone(), tp);
                 }
                 Some(TyParam::Record(tps))
             }
@@ -2030,11 +1988,8 @@ impl Context {
                 debug_assert_eq!(las.len(), ras.len());
                 let mut unified_args = vec![];
                 for (lp, rp) in las.iter().zip(ras.iter()) {
-                    if let Some(intersec) = self.intersection_tp(lp, rp) {
-                        unified_args.push(intersec);
-                    } else {
-                        return None;
-                    }
+                    let intersec = self.intersection_tp(lp, rp)?;
+                    unified_args.push(intersec);
                 }
                 Some(TyParam::app(ln.clone(), unified_args))
             }

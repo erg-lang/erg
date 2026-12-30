@@ -6,8 +6,8 @@ use erg_compiler::hir::GuardClause;
 use erg_compiler::varinfo::AbsLocation;
 use lsp_types::InlayHintLabelPart;
 use serde::Deserialize;
-use serde_json::json;
 use serde_json::Value;
+use serde_json::json;
 
 use erg_common::dict::Dict;
 use erg_common::error::Location;
@@ -23,7 +23,7 @@ use lsp_types::{
 use crate::_log;
 use crate::server::{ELSResult, RedirectableStdout, Server};
 use crate::util::abs_loc_to_lsp_loc;
-use crate::util::{self, loc_to_range, NormalizedUrl};
+use crate::util::{self, NormalizedUrl, loc_to_range};
 
 pub struct InlayHintGenerator<'s, C: BuildRunnable, P: Parsable> {
     _server: &'s Server<C, P>,
@@ -187,11 +187,11 @@ impl<C: BuildRunnable, P: Parsable> InlayHintGenerator<'_, C, P> {
                 let hint = self.type_anot(ln, col, return_t, subr.params.parens.is_none());
                 result.push(hint);
             }
-            if subr.params.parens.is_none() {
-                if let Some((ln, col)) = subr.params.ln_begin().zip(subr.params.col_begin()) {
-                    let hint = self.anot(ln, col, "(".to_string());
-                    result.push(hint);
-                }
+            if subr.params.parens.is_none()
+                && let Some((ln, col)) = subr.params.ln_begin().zip(subr.params.col_begin())
+            {
+                let hint = self.anot(ln, col, "(".to_string());
+                result.push(hint);
             }
         }
         result
@@ -200,11 +200,12 @@ impl<C: BuildRunnable, P: Parsable> InlayHintGenerator<'_, C, P> {
     fn get_var_def_hint(&self, def: &Def) -> Vec<InlayHint> {
         let mut result = self.get_block_hint(&def.body.block);
         // don't show hints for compiler internal variables
-        if def.sig.t_spec().is_none() && !def.sig.ident().inspect().starts_with(['%']) {
-            if let Some((ln, col)) = def.sig.ln_begin().zip(def.sig.col_end()) {
-                let hint = self.type_anot(ln, col, def.sig.ident().ref_t(), false);
-                result.push(hint);
-            }
+        if def.sig.t_spec().is_none()
+            && !def.sig.ident().inspect().starts_with(['%'])
+            && let Some((ln, col)) = def.sig.ln_begin().zip(def.sig.col_end())
+        {
+            let hint = self.type_anot(ln, col, def.sig.ident().ref_t(), false);
+            result.push(hint);
         }
         result
     }
@@ -213,11 +214,11 @@ impl<C: BuildRunnable, P: Parsable> InlayHintGenerator<'_, C, P> {
         let mut result = vec![];
         result.extend(self.get_block_hint(&lambda.body));
         result.extend(self.get_param_hint(&lambda.params));
-        if lambda.params.parens.is_none() {
-            if let Some((ln, col)) = lambda.params.ln_begin().zip(lambda.params.col_begin()) {
-                let hint = self.anot(ln, col, "(".to_string());
-                result.push(hint);
-            }
+        if lambda.params.parens.is_none()
+            && let Some((ln, col)) = lambda.params.ln_begin().zip(lambda.params.col_begin())
+        {
+            let hint = self.anot(ln, col, "(".to_string());
+            result.push(hint);
         }
         if let Some(((ln, col), return_t)) = lambda
             .params
@@ -306,13 +307,13 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
         self.send_log(format!("inlay hint request: {params:?}"))?;
         let uri = NormalizedUrl::new(params.text_document.uri);
         let mut result = vec![];
-        let gen = InlayHintGenerator {
+        let hint_gen = InlayHintGenerator {
             _server: self,
             uri: uri.clone().raw().to_string().into(),
         };
         if let Some(hir) = self.get_hir(&uri) {
             for chunk in hir.module.iter() {
-                result.extend(gen.get_expr_hint(chunk));
+                result.extend(hint_gen.get_expr_hint(chunk));
             }
         }
         Ok(Some(result))

@@ -4,8 +4,8 @@ use std::sync::OnceLock;
 
 use crate::normalize_path;
 use crate::python_util::{_opt_which_python, get_sys_path};
-use crate::style::colors::*;
 use crate::style::RESET;
+use crate::style::colors::*;
 
 fn fallback_erg_path() -> PathBuf {
     #[allow(deprecated)]

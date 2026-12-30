@@ -2,15 +2,15 @@
 //! SideEffectCheckerを実装
 //! 関数や不変型に副作用がないかチェックする
 
+use erg_common::Str;
 use erg_common::config::ErgConfig;
 use erg_common::log;
 use erg_common::traits::{Locational, Stream};
-use erg_common::Str;
 use erg_parser::token::TokenKind;
 
 use crate::context::Context;
 use crate::error::{EffectError, EffectErrors};
-use crate::hir::{Call, Def, Dict, Expr, List, Params, Set, Signature, Tuple, HIR};
+use crate::hir::{Call, Def, Dict, Expr, HIR, List, Params, Set, Signature, Tuple};
 use crate::ty::{HasType, Visibility};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -232,15 +232,16 @@ impl<'c> SideEffectChecker<'c> {
                 ));
             }
         }
-        if let Some(var_arg) = params.var_params.as_deref() {
-            if var_arg.vi.t.is_procedure() && !var_arg.inspect().unwrap().ends_with('!') {
-                self.errs.push(EffectError::proc_assign_error(
-                    self.cfg.input.clone(),
-                    line!() as usize,
-                    var_arg.raw.pat.loc(),
-                    self.full_path(),
-                ));
-            }
+        if let Some(var_arg) = params.var_params.as_deref()
+            && var_arg.vi.t.is_procedure()
+            && !var_arg.inspect().unwrap().ends_with('!')
+        {
+            self.errs.push(EffectError::proc_assign_error(
+                self.cfg.input.clone(),
+                line!() as usize,
+                var_arg.raw.pat.loc(),
+                self.full_path(),
+            ));
         }
         for d_param in params.defaults.iter() {
             if d_param.sig.vi.t.is_procedure() && !d_param.inspect().unwrap().ends_with('!') {
@@ -500,19 +501,16 @@ impl<'c> SideEffectChecker<'c> {
             && call
                 .signature_t()
                 .is_some_and(|sig| sig.param_ts().iter().all(|p| !p.contains_type(gen_t)))
+            && let Some(typ_ctx) = self.ctx.get_nominal_type_ctx(gen_t)
+            && (typ_ctx.get_method_kv("__init__!").is_some()
+                || typ_ctx.get_method_kv("__del__!").is_some())
         {
-            if let Some(typ_ctx) = self.ctx.get_nominal_type_ctx(gen_t) {
-                if typ_ctx.get_method_kv("__init__!").is_some()
-                    || typ_ctx.get_method_kv("__del__!").is_some()
-                {
-                    self.errs.push(EffectError::constructor_destructor_error(
-                        self.cfg.input.clone(),
-                        line!() as usize,
-                        call.loc(),
-                        self.full_path(),
-                    ));
-                }
-            }
+            self.errs.push(EffectError::constructor_destructor_error(
+                self.cfg.input.clone(),
+                line!() as usize,
+                call.loc(),
+                self.full_path(),
+            ));
         }
     }
 

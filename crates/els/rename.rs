@@ -4,8 +4,8 @@ use std::thread::sleep;
 use std::time::{Duration, SystemTime};
 
 use serde::Deserialize;
-use serde_json::json;
 use serde_json::Value;
+use serde_json::json;
 
 use lsp_types::{
     DocumentChangeOperation, DocumentChanges, OneOf, OptionalVersionedTextDocumentIdentifier,

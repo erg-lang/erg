@@ -1,12 +1,12 @@
+use erg_common::Str;
 use erg_common::config::ErgConfig;
 use erg_common::dict::Dict;
 use erg_common::log;
 use erg_common::traits::{Locational, Stream};
-use erg_common::Str;
 
 use erg_parser::ast::{
-    Accessor, ClassAttr, ClassDef, Expr, Identifier, Methods, Module, PatchDef, TypeAscription,
-    TypeSpec, AST,
+    AST, Accessor, ClassAttr, ClassDef, Expr, Identifier, Methods, Module, PatchDef,
+    TypeAscription, TypeSpec,
 };
 
 use crate::error::{Failable, TyCheckError, TyCheckErrors};

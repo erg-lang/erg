@@ -1,12 +1,12 @@
 use std::collections::hash_map::{Iter, Keys, Values};
 use std::fmt;
 
+use erg_common::Str;
 use erg_common::dict::Dict;
 use erg_common::pathutil::NormalizedPathBuf;
 use erg_common::set;
 use erg_common::set::Set;
 use erg_common::shared::{MappedRwLockReadGuard, RwLockReadGuard, Shared};
-use erg_common::Str;
 
 use crate::varinfo::{AbsLocation, VarInfo};
 

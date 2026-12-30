@@ -1,6 +1,6 @@
 use crate::erg_common::traits::Stream;
 
-use crate::ast::{ClassDef, Expr, AST};
+use crate::ast::{AST, ClassDef, Expr};
 
 pub struct ASTVisitor<'a> {
     pub ast: &'a AST,

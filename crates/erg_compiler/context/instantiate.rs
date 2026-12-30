@@ -2,22 +2,22 @@ use std::fmt;
 use std::mem;
 use std::option::Option; // conflicting to Type::Option
 
+use erg_common::Str;
 use erg_common::consts::DEBUG_MODE;
 use erg_common::dict::Dict;
 #[allow(unused)]
 use erg_common::log;
 use erg_common::set::Set;
 use erg_common::traits::Locational;
-use erg_common::Str;
 use erg_common::{enum_unwrap, set_recursion_limit};
 use erg_parser::ast::VarName;
 
-use crate::ty::constructors::*;
-use crate::ty::free::{Constraint, FreeTyParam, FreeTyVar, HasLevel, GENERIC_LEVEL};
-use crate::ty::typaram::{TyParam, TyParamLambda};
 use crate::ty::ConstSubr;
 use crate::ty::GuardType;
 use crate::ty::ValueObj;
+use crate::ty::constructors::*;
+use crate::ty::free::{Constraint, FreeTyParam, FreeTyVar, GENERIC_LEVEL, HasLevel};
+use crate::ty::typaram::{TyParam, TyParamLambda};
 use crate::ty::{HasType, Predicate, Type};
 use crate::{mono_type_pattern, unreachable_error};
 use Type::*;
@@ -721,11 +721,11 @@ impl Context {
                     builtin.sig_t = t;
                     Ok(ValueObj::Subr(ConstSubr::Builtin(builtin)))
                 }
-                ConstSubr::Gen(mut gen) => {
-                    let t = mem::take(&mut gen.sig_t);
+                ConstSubr::Gen(mut generator) => {
+                    let t = mem::take(&mut generator.sig_t);
                     let t = self.instantiate_t_inner(t, tmp_tv_cache, loc)?;
-                    gen.sig_t = t;
-                    Ok(ValueObj::Subr(ConstSubr::Gen(gen)))
+                    generator.sig_t = t;
+                    Ok(ValueObj::Subr(ConstSubr::Gen(generator)))
                 }
                 ConstSubr::User(mut user) => {
                     let t = mem::take(&mut user.sig_t);

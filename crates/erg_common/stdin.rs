@@ -1,16 +1,16 @@
 use std::sync::OnceLock;
 
 #[cfg(not(feature = "full-repl"))]
-use std::io::{stdin, BufRead, BufReader};
+use std::io::{BufRead, BufReader, stdin};
 
 #[cfg(feature = "full-repl")]
 use crossterm::{
     cursor::MoveToColumn,
-    event::{read, Event, KeyCode, KeyEvent, KeyModifiers},
+    event::{Event, KeyCode, KeyEvent, KeyModifiers, read},
     execute,
     style::Print,
-    terminal::{disable_raw_mode, enable_raw_mode},
     terminal::{Clear, ClearType},
+    terminal::{disable_raw_mode, enable_raw_mode},
 };
 #[cfg(feature = "full-repl")]
 use std::process::Command;

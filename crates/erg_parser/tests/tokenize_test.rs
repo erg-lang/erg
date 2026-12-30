@@ -4,10 +4,10 @@ use erg_common::io::Input;
 
 // use erg_compiler::parser;
 
+use TokenKind::*;
 use erg_parser::error::ParseResult;
 use erg_parser::lex::Lexer;
 use erg_parser::token::*;
-use TokenKind::*;
 
 const FILE1: &str = "tests/test1_basic_syntax.er";
 const FILE2: &str = "tests/test2_advanced_syntax.er";

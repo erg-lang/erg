@@ -8,8 +8,8 @@ use erg_common::error::{ErrorCore, ErrorKind, Location, SubMessage};
 use erg_common::python_util::PythonVersion;
 use erg_common::serialize::DataTypePrefix;
 use erg_common::traits::ExitStatus;
-use erg_common::{fn_name, switch_lang};
 use erg_common::{ArcArray, Str};
+use erg_common::{fn_name, switch_lang};
 
 use super::codeobj::{CodeObj, FastKind};
 use super::constructors::list_t;
@@ -302,7 +302,7 @@ impl Deserializer {
             let mut varnames = vec![];
             let mut freevars = vec![];
             let mut cellvars = vec![];
-            for (name, kind) in names.into_iter().zip(kinds.into_iter()) {
+            for (name, kind) in names.into_iter().zip(kinds) {
                 match FastKind::try_from(kind) {
                     Ok(FastKind::Local) => varnames.push(name),
                     Ok(FastKind::Free) => freevars.push(name),

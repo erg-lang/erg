@@ -5,6 +5,7 @@ use std::io::{BufReader, Read, Write as _};
 use std::path::Path;
 use std::process::ExitStatus;
 
+use erg_common::Str;
 use erg_common::config::ErgConfig;
 use erg_common::impl_display_from_debug;
 #[allow(unused_imports)]
@@ -14,9 +15,8 @@ use erg_common::opcode308::Opcode308;
 use erg_common::opcode309::Opcode309;
 use erg_common::opcode310::Opcode310;
 use erg_common::opcode311::{BinOpCode, Opcode311};
-use erg_common::python_util::{env_magic_number, exec_pyc_code, PythonVersion};
+use erg_common::python_util::{PythonVersion, env_magic_number, exec_pyc_code};
 use erg_common::serialize::*;
-use erg_common::Str;
 
 use super::deserialize::{DeserializeResult, Deserializer};
 use super::value::ValueObj;

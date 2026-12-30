@@ -2,11 +2,11 @@ use erg_common::error::Location;
 use erg_common::switch_lang;
 use erg_common::traits::{Locational, Stream};
 
+use crate::Parser;
 use crate::ast::*;
 use crate::desugar::Desugarer;
 use crate::error::ParseError;
 use crate::token::TokenKind;
-use crate::Parser;
 
 // The APIs defined below are also used by `ASTLowerer` to interpret expressions as types.
 impl Parser {
@@ -69,8 +69,8 @@ impl Parser {
                         .map(|ex| Self::validate_const_expr(*ex))
                         .transpose()?;
                     let mut generators = vec![];
-                    for (name, gen) in set.generators.into_iter() {
-                        let pred = Self::validate_const_expr(gen)?;
+                    for (name, generator) in set.generators.into_iter() {
+                        let pred = Self::validate_const_expr(generator)?;
                         generators.push((name, pred));
                     }
                     let guard = set
@@ -421,10 +421,13 @@ impl Parser {
                 Ok(TypeSpec::SetWithLen(SetWithLenTypeSpec::new(t_spec, len)))
             }
             Set::Comprehension(set) => {
-                if set.layout.is_none() && set.generators.len() == 1 && set.guard.is_some() {
+                if set.layout.is_none()
+                    && set.generators.len() == 1
+                    && let Some(guard) = set.guard
+                {
                     let (ident, expr) = set.generators.into_iter().next().unwrap();
                     let typ = Self::expr_to_type_spec(expr)?;
-                    let pred = Self::validate_const_expr(*set.guard.unwrap())?;
+                    let pred = Self::validate_const_expr(*guard)?;
                     let refine = RefinementTypeSpec::new(ident.name.into_token(), typ, pred);
                     Ok(TypeSpec::Refinement(refine))
                 } else {

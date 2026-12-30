@@ -7,7 +7,7 @@ use lsp_types::{Position, SelectionRange, SelectionRangeParams};
 
 use crate::_log;
 use crate::server::{ELSResult, RedirectableStdout, Server};
-use crate::util::{loc_to_range, NormalizedUrl};
+use crate::util::{NormalizedUrl, loc_to_range};
 
 impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
     pub(crate) fn handle_selection_range(

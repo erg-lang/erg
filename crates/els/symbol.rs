@@ -13,7 +13,7 @@ use lsp_types::{
 
 use crate::_log;
 use crate::server::{ELSResult, RedirectableStdout, Server};
-use crate::util::{abs_loc_to_lsp_loc, loc_to_range, NormalizedUrl};
+use crate::util::{NormalizedUrl, abs_loc_to_lsp_loc, loc_to_range};
 
 pub(crate) fn symbol_kind(vi: &VarInfo) -> SymbolKind {
     match &vi.t {

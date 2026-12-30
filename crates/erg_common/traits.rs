@@ -1,10 +1,10 @@
 //! defines common traits used in the compiler.
 //!
 //! コンパイラ等で汎用的に使われるトレイトを定義する
-use std::collections::vec_deque;
 use std::collections::VecDeque;
+use std::collections::vec_deque;
 use std::env::consts::{ARCH, OS};
-use std::io::{stdout, BufWriter, Write};
+use std::io::{BufWriter, Write, stdout};
 use std::mem;
 use std::process;
 use std::slice::{Iter, IterMut};
@@ -241,7 +241,7 @@ pub trait Stream<T>: Sized {
 
     #[inline]
     fn take_all(&mut self) -> Vec<T> {
-        self.ref_mut_payload().drain(..).collect()
+        mem::take(self.ref_mut_payload())
     }
 
     fn extend<I>(&mut self, iter: I)
@@ -869,15 +869,15 @@ pub trait Runnable: Sized + Default + New {
                     match bk {
                         BlockKind::None if vm.now == BlockKind::AtMark => {
                             if let Some(eq) = line.find('=') {
-                                if let Some(class) = line.find("Class") {
-                                    if eq < class {
-                                        vm.push_code(indent.as_str());
-                                        instance.input().insert_whitespace(indent.as_str());
-                                        vm.push_code(line);
-                                        vm.push_code("\n");
-                                        vm.push_block_kind(bk);
-                                        continue;
-                                    }
+                                if let Some(class) = line.find("Class")
+                                    && eq < class
+                                {
+                                    vm.push_code(indent.as_str());
+                                    instance.input().insert_whitespace(indent.as_str());
+                                    vm.push_code(line);
+                                    vm.push_code("\n");
+                                    vm.push_block_kind(bk);
+                                    continue;
                                 }
                                 vm.push_code(indent.as_str());
                                 instance.input().insert_whitespace(indent.as_str());

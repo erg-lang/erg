@@ -2,6 +2,7 @@ use std::borrow::Borrow;
 use std::fmt;
 use std::hash::Hash;
 
+use erg_common::Str;
 use erg_common::config::ErgConfig;
 use erg_common::dict::Dict;
 use erg_common::levenshtein::get_similar_name;
@@ -10,7 +11,6 @@ use erg_common::shared::{
     MappedRwLockReadGuard, MappedRwLockWriteGuard, RwLockReadGuard, RwLockWriteGuard, Shared,
 };
 use erg_common::spawn::safe_yield;
-use erg_common::Str;
 use erg_parser::ast::Module;
 
 use crate::build_package::CheckStatus;

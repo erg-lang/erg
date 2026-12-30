@@ -20,7 +20,9 @@ use std::mem;
 use std::ops::{Deref, DerefMut};
 use std::option::Option; // conflicting to Type::Option
 use std::path::Path;
+use std::str::FromStr;
 
+use erg_common::Str;
 use erg_common::config::ErgConfig;
 use erg_common::consts::DEBUG_MODE;
 use erg_common::consts::ERG_MODE;
@@ -30,7 +32,6 @@ use erg_common::error::Location;
 use erg_common::impl_display_from_debug;
 use erg_common::pathutil::NormalizedPathBuf;
 use erg_common::traits::{Locational, Stream};
-use erg_common::Str;
 use erg_common::{fmt_option, fn_name, get_hash, log};
 
 use ast::{DefId, DefKind, VarName};
@@ -47,9 +48,9 @@ use crate::module::SharedModuleGraph;
 use crate::module::{
     SharedCompilerResource, SharedModuleCache, SharedModuleIndex, SharedPromises, SharedTraitImpls,
 };
-use crate::ty::value::ValueObj;
 use crate::ty::GuardType;
 use crate::ty::ParamTy;
+use crate::ty::value::ValueObj;
 use crate::ty::{Predicate, Type, Visibility, VisibilityModifier};
 use crate::varinfo::{AbsLocation, Mutability, VarInfo, VarKind};
 use Type::*;
@@ -91,9 +92,9 @@ impl fmt::Display for ControlKind {
     }
 }
 
-impl TryFrom<&str> for ControlKind {
-    type Error = ();
-    fn try_from(s: &str) -> Result<Self, Self::Error> {
+impl FromStr for ControlKind {
+    type Err = ();
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "if" | "if!" => Ok(ControlKind::If),
             "while!" => Ok(ControlKind::While),
@@ -1532,12 +1533,12 @@ impl Context {
     pub fn current_control_flow(&self) -> Option<ControlKind> {
         self.higher_order_caller
             .last()
-            .and_then(|name| ControlKind::try_from(&name[..]).ok())
+            .and_then(|name| ControlKind::from_str(&name[..]).ok())
     }
 
     pub fn control_kind(&self) -> Option<ControlKind> {
         for caller in self.higher_order_caller.iter().rev() {
-            if let Ok(control) = ControlKind::try_from(&caller[..]) {
+            if let Ok(control) = ControlKind::from_str(&caller[..]) {
                 return Some(control);
             }
         }
@@ -1590,11 +1591,11 @@ impl Context {
             for ((tp, arg), arg_t) in ctx.typ.typarams().iter().zip(args.pos_args()).zip(arg_ts) {
                 let tp = self.detach_tp(tp.clone(), &mut tv_ctx);
                 if let Some(ident) = &arg.expr.as_ident() {
-                    if self.subtype_of(arg_t, &Type::Type) {
-                        if let Ok(tv) = self.convert_tp_into_type(tp.clone()) {
-                            let _ = tv_ctx.push_or_init_tyvar(&ident.name, &tv, self);
-                            continue;
-                        }
+                    if self.subtype_of(arg_t, &Type::Type)
+                        && let Ok(tv) = self.convert_tp_into_type(tp.clone())
+                    {
+                        let _ = tv_ctx.push_or_init_tyvar(&ident.name, &tv, self);
+                        continue;
                     }
                     let _ = tv_ctx.push_or_init_typaram(&ident.name, &tp, self);
                 }

@@ -3,18 +3,18 @@
 //! コマンドオプション(パーサー)を定義する
 use std::env;
 use std::fmt;
-use std::io::{stdin, IsTerminal, Read};
+use std::io::{IsTerminal, Read, stdin};
 use std::path::PathBuf;
 use std::process;
 use std::str::FromStr;
 
-use crate::help_messages::{command_message, mode_message, OPTIONS};
+use crate::ArcArray;
+use crate::help_messages::{OPTIONS, command_message, mode_message};
 use crate::io::{Input, Output};
 use crate::levenshtein::get_similar_name;
 use crate::normalize_path;
-use crate::python_util::{detect_magic_number, get_python_version, PythonVersion};
+use crate::python_util::{PythonVersion, detect_magic_number, get_python_version};
 use crate::serialize::{get_magic_num_from_bytes, get_ver_from_magic_num};
-use crate::ArcArray;
 
 #[cfg(not(feature = "pylib"))]
 use erg_proc_macros::{new, pyclass, pymethods};
@@ -37,9 +37,9 @@ pub enum ErgMode {
     Pack,
 }
 
-impl TryFrom<&str> for ErgMode {
-    type Error = ();
-    fn try_from(s: &str) -> Result<Self, ()> {
+impl FromStr for ErgMode {
+    type Err = ();
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "lex" | "lexer" => Ok(Self::Lex),
             "parse" | "parser" => Ok(Self::Parse),
@@ -326,7 +326,7 @@ impl ErgConfig {
                         println!("{}", mode_message());
                         process::exit(0);
                     }
-                    cfg.mode = ErgMode::try_from(&mode[..]).unwrap_or_else(|_| {
+                    cfg.mode = ErgMode::from_str(&mode).unwrap_or_else(|_| {
                         eprintln!("invalid mode: {mode}");
                         process::exit(1);
                     });
@@ -530,7 +530,7 @@ USAGE:
                     process::exit(2);
                 }
                 _ => {
-                    if let Ok(mode) = ErgMode::try_from(&arg[..]) {
+                    if let Ok(mode) = ErgMode::from_str(&arg) {
                         cfg.mode = mode;
                         if cfg.mode == ErgMode::Pack {
                             for arg in args {
@@ -539,7 +539,7 @@ USAGE:
                             break;
                         }
                     } else {
-                        let path = PathBuf::from_str(&arg[..])
+                        let path = PathBuf::from_str(&arg)
                             .unwrap_or_else(|_| panic!("invalid file path: {arg}"));
                         let path = normalize_path(path);
                         cfg.input = Input::file(path);
@@ -551,7 +551,9 @@ USAGE:
                             }
                             Some(some) => {
                                 println!("invalid argument: {some}");
-                                println!("Do not pass options after the file path. If you want to pass runtime arguments, use `--` before them.");
+                                println!(
+                                    "Do not pass options after the file path. If you want to pass runtime arguments, use `--` before them."
+                                );
                                 process::exit(1);
                             }
                             _ => {}

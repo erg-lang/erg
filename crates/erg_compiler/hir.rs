@@ -1,6 +1,7 @@
 /// defines High-level Intermediate Representation
 use std::fmt;
 use std::hash::{Hash, Hasher};
+use std::str::FromStr;
 
 use erg_common::consts::ERG_MODE;
 use erg_common::dict::Dict as HashMap;
@@ -10,19 +11,19 @@ use erg_common::log;
 use erg_common::pathutil::NormalizedPathBuf;
 use erg_common::set::Set as HashSet;
 use erg_common::traits::{Locational, NestedDisplay, NoTypeDisplay, Stream};
+use erg_common::{Str, impl_from_trait_for_enum, impl_try_from_trait_for_enum};
 use erg_common::{
     enum_unwrap, fmt_option, fmt_option_map, fmt_vec, impl_display_for_enum,
     impl_display_from_nested, impl_locational, impl_locational_for_enum,
     impl_nested_display_for_chunk_enum, impl_nested_display_for_enum,
     impl_no_type_display_for_enum, impl_stream,
 };
-use erg_common::{impl_from_trait_for_enum, impl_try_from_trait_for_enum, Str};
 
 use erg_parser::ast::{self, AscriptionKind};
 use erg_parser::ast::{
-    fmt_lines, DefId, DefKind, OperationKind, TypeBoundSpecs, TypeSpec, VarName,
+    DefId, DefKind, OperationKind, TypeBoundSpecs, TypeSpec, VarName, fmt_lines,
 };
-use erg_parser::token::{Token, TokenKind, DOT};
+use erg_parser::token::{DOT, Token, TokenKind};
 
 use crate::context::ControlKind;
 use crate::ty::constructors::{dict_t, set_t, tuple_t};
@@ -1612,7 +1613,7 @@ impl Call {
     pub fn control_kind(&self) -> Option<ControlKind> {
         self.obj
             .show_acc()
-            .and_then(|acc| ControlKind::try_from(&acc[..]).ok())
+            .and_then(|acc| ControlKind::from_str(&acc[..]).ok())
     }
 
     pub fn additional_operation(&self) -> Option<OperationKind> {
@@ -1710,10 +1711,10 @@ impl Block {
     pub fn remove_def(&mut self, name: &str) -> Option<Def> {
         let mut i = 0;
         while i < self.0.len() {
-            if let Expr::Def(def) = &self.0[i] {
-                if def.sig.ident().inspect() == name {
-                    return Def::try_from(self.0.remove(i)).ok();
-                }
+            if let Expr::Def(def) = &self.0[i]
+                && def.sig.ident().inspect() == name
+            {
+                return Def::try_from(self.0.remove(i)).ok();
             }
             i += 1;
         }

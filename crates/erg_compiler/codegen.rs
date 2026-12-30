@@ -4,6 +4,8 @@
 use std::fmt;
 use std::process;
 
+use CommonOpcode::*;
+use erg_common::Str;
 use erg_common::cache::CacheSet;
 use erg_common::config::ErgConfig;
 use erg_common::env::erg_core_path;
@@ -16,16 +18,14 @@ use erg_common::opcode309::Opcode309;
 use erg_common::opcode310::Opcode310;
 use erg_common::opcode311::{BinOpCode, Opcode311};
 use erg_common::option_enum_unwrap;
-use erg_common::python_util::{env_python_version, PythonVersion};
+use erg_common::python_util::{PythonVersion, env_python_version};
 use erg_common::traits::{Locational, Stream};
-use erg_common::Str;
 use erg_common::{
     debug_power_assert, fmt_option, fn_name, fn_name_full, impl_stream, log, set,
     switch_unreachable,
 };
 use erg_parser::ast::VisModifierSpec;
 use erg_parser::ast::{DefId, DefKind};
-use CommonOpcode::*;
 
 use erg_parser::ast::{ParamPattern, TypeBoundSpecs, VarName};
 use erg_parser::token::DOT;
@@ -39,13 +39,13 @@ use crate::hir::DefaultParamSignature;
 use crate::hir::GlobSignature;
 use crate::hir::ListWithLength;
 use crate::hir::{
-    Accessor, Args, BinOp, Block, Call, ClassDef, Def, DefBody, Dict, Expr, GuardClause,
+    Accessor, Args, BinOp, Block, Call, ClassDef, Def, DefBody, Dict, Expr, GuardClause, HIR,
     Identifier, Lambda, List, Literal, NonDefaultParamSignature, Params, PatchDef, PosArg, ReDef,
-    Record, Set, Signature, SubrSignature, Tuple, UnaryOp, VarSignature, HIR,
+    Record, Set, Signature, SubrSignature, Tuple, UnaryOp, VarSignature,
 };
+use crate::ty::SubrType;
 use crate::ty::codeobj::{CodeObj, CodeObjFlags, MakeFunctionFlags};
 use crate::ty::value::{GenTypeObj, ValueObj};
-use crate::ty::SubrType;
 use crate::ty::{HasType, Type, TypeCode, TypePair, VisibilityModifier};
 use crate::varinfo::VarInfo;
 use AccessKind::*;
@@ -649,15 +649,14 @@ impl PyCodeGenerator {
     }
 
     fn local_search(&self, name: &str, acc_kind: AccessKind) -> Option<Name> {
-        if self.py_version.minor < Some(11) {
-            if let Some(idx) = self
+        if self.py_version.minor < Some(11)
+            && let Some(idx) = self
                 .cur_block_codeobj()
                 .cellvars
                 .iter()
                 .position(|v| &**v == name)
-            {
-                return Some(Name::deref(idx));
-            }
+        {
+            return Some(Name::deref(idx));
         }
         match acc_kind {
             AccessKind::Name => {
@@ -2982,11 +2981,7 @@ impl PyCodeGenerator {
             if self.py_version.minor >= Some(11) {
                 self.stack_dec();
             }
-            if args.kw_var.is_some() {
-                1
-            } else {
-                0
-            }
+            if args.kw_var.is_some() { 1 } else { 0 }
         } else {
             self.emit_call_instr(argc, kind);
             0
@@ -3266,8 +3261,8 @@ impl PyCodeGenerator {
 
     /// Emits independent code blocks (e.g., linked other modules)
     fn emit_code(&mut self, code: Block) {
-        let mut gen = self.inherit();
-        let code = gen.emit_block(code, vec![], None, vec![], 0, vec![], 0);
+        let mut codegen = self.inherit();
+        let code = codegen.emit_block(code, vec![], None, vec![], 0, vec![], 0);
         self.emit_load_const(code);
     }
 

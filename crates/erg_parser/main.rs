@@ -7,9 +7,9 @@ use erg_common::config::{ErgConfig, ErgMode::*};
 use erg_common::spawn::exec_new_thread;
 use erg_common::traits::{ExitStatus, Runnable};
 
+use erg_parser::ParserRunner;
 use erg_parser::build_ast::ASTBuilder;
 use erg_parser::lex::LexerRunner;
-use erg_parser::ParserRunner;
 
 fn run() {
     let cfg = ErgConfig::parse();

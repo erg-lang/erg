@@ -3,19 +3,19 @@ use std::mem::{replace, take};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use erg_common::Str;
 use erg_common::config::ErgConfig;
 use erg_common::dict::Dict as Dic;
 use erg_common::fresh::SharedFreshNameGenerator;
 use erg_common::log;
 use erg_common::pathutil::squash;
 use erg_common::traits::{Locational, Stream};
-use erg_common::Str;
 
 use erg_parser::ast::{DefId, OperationKind};
-use erg_parser::token::{Token, TokenKind, DOT, EQUAL};
+use erg_parser::token::{DOT, EQUAL, Token, TokenKind};
 
-use crate::ty::value::ValueObj;
 use crate::ty::HasType;
+use crate::ty::value::ValueObj;
 
 use crate::hir::*;
 use crate::module::SharedModuleCache;

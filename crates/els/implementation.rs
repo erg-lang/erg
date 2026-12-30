@@ -4,7 +4,7 @@ use lsp_types::request::{GotoImplementationParams, GotoImplementationResponse};
 
 use crate::_log;
 use crate::server::{ELSResult, RedirectableStdout, Server};
-use crate::util::{loc_to_pos, NormalizedUrl};
+use crate::util::{NormalizedUrl, loc_to_pos};
 
 impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
     pub(crate) fn handle_goto_implementation(
