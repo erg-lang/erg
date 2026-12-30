@@ -1557,7 +1557,10 @@ impl Context {
                 }
             }
             ast::ConstExpr::Set(ConstSet::Comprehension(set)) => {
-                if set.layout.is_none() && set.generators.len() == 1 && set.guard.is_some() {
+                if set.layout.is_none()
+                    && set.generators.len() == 1
+                    && let Some(guard) = set.guard.as_ref()
+                {
                     let (ident, expr) = set.generators.first().unwrap();
                     let iter = self.instantiate_const_expr(
                         expr,
@@ -1565,9 +1568,7 @@ impl Context {
                         tmp_tv_cache,
                         not_found_is_qvar,
                     )?;
-                    let pred = match self
-                        .instantiate_pred_from_expr(set.guard.as_ref().unwrap(), tmp_tv_cache)
-                    {
+                    let pred = match self.instantiate_pred_from_expr(guard, tmp_tv_cache) {
                         Ok(pred) => pred,
                         Err((pred, es)) => {
                             errs.extend(es);
