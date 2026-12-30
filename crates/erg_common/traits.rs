@@ -1,10 +1,10 @@
 //! defines common traits used in the compiler.
 //!
 //! コンパイラ等で汎用的に使われるトレイトを定義する
-use std::collections::vec_deque;
 use std::collections::VecDeque;
+use std::collections::vec_deque;
 use std::env::consts::{ARCH, OS};
-use std::io::{stdout, BufWriter, Write};
+use std::io::{BufWriter, Write, stdout};
 use std::mem;
 use std::process;
 use std::slice::{Iter, IterMut};

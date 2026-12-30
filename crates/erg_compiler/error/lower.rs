@@ -2,7 +2,7 @@ use erg_common::error::{ErrorCore, ErrorKind::*, Location, SubMessage};
 use erg_common::io::Input;
 use erg_common::style::{StyledStr, StyledString, StyledStrings, Stylize};
 use erg_common::traits::Locational;
-use erg_common::{switch_lang, Str};
+use erg_common::{Str, switch_lang};
 
 use crate::error::*;
 use crate::hir::{Expr, Identifier};

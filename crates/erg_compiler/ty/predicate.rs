@@ -5,7 +5,7 @@ use std::ops::{BitAnd, BitOr, Not};
 use erg_common::log;
 use erg_common::set::Set;
 use erg_common::traits::{Immutable, LimitedDisplay, StructuralEq};
-use erg_common::{fmt_option, set, Str};
+use erg_common::{Str, fmt_option, set};
 
 use super::free::{Constraint, HasLevel};
 use super::typaram::TyParam;

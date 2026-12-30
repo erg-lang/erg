@@ -12,7 +12,7 @@ use lsp_types::{
 
 use crate::hir_visitor::GetExprKind;
 use crate::server::{ELSResult, RedirectableStdout, Server};
-use crate::util::{loc_to_pos, pos_to_loc, NormalizedUrl};
+use crate::util::{NormalizedUrl, loc_to_pos, pos_to_loc};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Trigger {
@@ -86,9 +86,10 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
         let token = self.file_cache.get_token_relatively(uri, pos, offset)?;
         crate::_log!(self, "token: {token}");
         if let Some(visitor) = self.get_visitor(uri)
-            && let Some(expr) = visitor.get_min_expr(loc_to_pos(token.loc())?) {
-                return Some((token, expr.clone()));
-            }
+            && let Some(expr) = visitor.get_min_expr(loc_to_pos(token.loc())?)
+        {
+            return Some((token, expr.clone()));
+        }
         None
     }
 

@@ -1,4 +1,4 @@
-use erg_common::style::{self, colors::DEBUG_MAIN, RESET};
+use erg_common::style::{self, RESET, colors::DEBUG_MAIN};
 use std::process::{Command, Stdio};
 
 mod build_in_function;

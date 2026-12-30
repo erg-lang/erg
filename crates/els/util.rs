@@ -1,5 +1,5 @@
 use std::fmt;
-use std::fs::{metadata, Metadata};
+use std::fs::{Metadata, metadata};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 

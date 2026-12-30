@@ -1,9 +1,9 @@
 //! オブジェクトのシリアライズ(バイナリ列化)のためのユーティリティーを定義・実装する
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::Str;
 use crate::impl_display_from_debug;
 use crate::python_util::PythonVersion;
-use crate::Str;
 
 /* Python bytecode specification */
 // 0~3 byte: magic number

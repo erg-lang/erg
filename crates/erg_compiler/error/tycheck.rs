@@ -5,7 +5,7 @@ use erg_common::io::Input;
 use erg_common::set::Set;
 use erg_common::style::{StyledStr, StyledString, StyledStrings, Stylize};
 use erg_common::traits::{Locational, NoTypeDisplay};
-use erg_common::{fmt_iter, fmt_iter_split_with, fmt_option_map, fmt_vec, switch_lang, Str};
+use erg_common::{Str, fmt_iter, fmt_iter_split_with, fmt_option_map, fmt_vec, switch_lang};
 
 use crate::error::*;
 use crate::ty::{ParamTy, Predicate, TyParam, Type};

@@ -5,7 +5,7 @@ use std::fmt;
 use erg_common::log;
 use erg_common::set::Set;
 use erg_common::traits::Immutable;
-use erg_common::{switch_lang, Str};
+use erg_common::{Str, switch_lang};
 
 use erg_parser::ast::AccessModifier;
 

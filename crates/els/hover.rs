@@ -169,13 +169,14 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
                 // not found or not symbol, etc.
                 None => {
                     if let Some(visitor) = self.get_visitor(&uri)
-                        && let Some(typ) = visitor.get_min_expr(pos) {
-                            let typ = MarkedString::from_language_code(
-                                ERG_LANG.into(),
-                                format!("{}: {typ}", token.content),
-                            );
-                            contents.push(typ);
-                        }
+                        && let Some(typ) = visitor.get_min_expr(pos)
+                    {
+                        let typ = MarkedString::from_language_code(
+                            ERG_LANG.into(),
+                            format!("{}: {typ}", token.content),
+                        );
+                        contents.push(typ);
+                    }
                 }
             }
             if let Some(visitor) = self.get_visitor(&uri) {
@@ -248,13 +249,13 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
                         .module
                         .as_ref()
                         .and_then(|path| Url::from_file_path(path).ok())
-                    {
-                        defs += &format!(
-                            "[{}]({url}#L{}) ",
-                            inner_t.local_name(),
-                            vi.def_loc.loc.ln_begin().unwrap_or(1)
-                        );
-                    }
+                {
+                    defs += &format!(
+                        "[{}]({url}#L{}) ",
+                        inner_t.local_name(),
+                        vi.def_loc.loc.ln_begin().unwrap_or(1)
+                    );
+                }
             }
         }
         if !defs.is_empty() {

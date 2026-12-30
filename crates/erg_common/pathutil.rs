@@ -8,7 +8,7 @@ use crate::consts::PYTHON_MODE;
 use crate::env::erg_pkgs_path;
 use crate::traits::Immutable;
 use crate::vfs::VFS;
-use crate::{cheap_canonicalize_path, normalize_path, Str};
+use crate::{Str, cheap_canonicalize_path, normalize_path};
 
 /// Guaranteed equivalence path.
 ///

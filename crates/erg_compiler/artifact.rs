@@ -1,8 +1,8 @@
 use std::fmt;
 
+use erg_common::Str;
 use erg_common::config::ErgConfig;
 use erg_common::traits::{Runnable, Stream};
-use erg_common::Str;
 use erg_parser::ast::AST;
 
 use crate::context::ModuleContext;

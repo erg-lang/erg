@@ -2,14 +2,14 @@ use erg_common::dict::Dict;
 use erg_common::error::Location;
 use erg_common::traits::Locational;
 
+use erg_compiler::ASTBuilder;
 use erg_compiler::artifact::BuildRunnable;
 use erg_compiler::erg_parser::ast::{
-    Accessor, Args, BinOp, Block, Call, ClassAttr, Def, DefKind, Expr, Identifier, Methods, Params,
-    PolyTypeSpec, PreDeclTypeSpec, TypeSpec, UnaryOp, AST,
+    AST, Accessor, Args, BinOp, Block, Call, ClassAttr, Def, DefKind, Expr, Identifier, Methods,
+    Params, PolyTypeSpec, PreDeclTypeSpec, TypeSpec, UnaryOp,
 };
 use erg_compiler::erg_parser::parse::Parsable;
 use erg_compiler::erg_parser::token::TokenKind;
-use erg_compiler::ASTBuilder;
 
 use lsp_types::{
     SemanticToken, SemanticTokenType, SemanticTokens, SemanticTokensParams, SemanticTokensResult,

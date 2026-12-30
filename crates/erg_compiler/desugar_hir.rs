@@ -1,7 +1,7 @@
 use erg_common::log;
 use erg_common::traits::Stream;
 
-use crate::hir::{Accessor, Block, Expr, ReDef, HIR};
+use crate::hir::{Accessor, Block, Expr, HIR, ReDef};
 
 /// Desugares HIR to make it more like Python semantics.
 pub struct HIRDesugarer {}

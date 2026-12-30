@@ -6,14 +6,14 @@ use std::option::Option;
 use erg_common::consts::DEBUG_MODE;
 use erg_common::fresh::FRESH_GEN;
 use erg_common::traits::Locational;
+use erg_common::{Str, get_hash, set_recursion_limit};
 #[allow(unused_imports)]
 use erg_common::{dict, fmt_vec, fn_name, log};
-use erg_common::{get_hash, set_recursion_limit, Str};
 
 use crate::context::eval::Substituter;
 use crate::context::instantiate::TyVarCache;
 use crate::ty::constructors::*;
-use crate::ty::free::{Constraint, FreeKind, HasLevel, GENERIC_LEVEL};
+use crate::ty::free::{Constraint, FreeKind, GENERIC_LEVEL, HasLevel};
 use crate::ty::typaram::{OpKind, TyParam};
 use crate::ty::value::ValueObj;
 use crate::ty::{Predicate, SubrType, Type};
@@ -78,9 +78,10 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
                 return Ok(());
             }
         } else if let Some(sub) = maybe_super.get_sub()
-            && &sub == maybe_sub {
-                return Ok(());
-            }
+            && &sub == maybe_sub
+        {
+            return Ok(());
+        }
         match (maybe_sub, maybe_super) {
             (FreeVar(fv), _) if fv.is_linked() => self.occur(&fv.unwrap_linked(), maybe_super),
             (_, FreeVar(fv)) if fv.is_linked() => self.occur(maybe_sub, &fv.unwrap_linked()),
@@ -120,9 +121,10 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
                     self.occur(lhs, rhs)?;
                 }
                 if let Some(lhs) = lhs.var_params.as_ref()
-                    && let Some(rhs) = rhs.var_params.as_ref() {
-                        self.occur(lhs.typ(), rhs.typ())?;
-                    }
+                    && let Some(rhs) = rhs.var_params.as_ref()
+                {
+                    self.occur(lhs.typ(), rhs.typ())?;
+                }
                 for (lhs, rhs) in lhs
                     .non_default_params
                     .iter()
@@ -290,9 +292,10 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
                     self.occur_inner(lhs, rhs)?;
                 }
                 if let Some(lhs) = lhs.var_params.as_ref()
-                    && let Some(rhs) = rhs.var_params.as_ref() {
-                        self.occur_inner(lhs.typ(), rhs.typ())?;
-                    }
+                    && let Some(rhs) = rhs.var_params.as_ref()
+                {
+                    self.occur_inner(lhs.typ(), rhs.typ())?;
+                }
                 for (lhs, rhs) in lhs
                     .non_default_params
                     .iter()
@@ -554,7 +557,7 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
                     }
                     FreeKind::Unbound { .. } | FreeKind::NamedUnbound { .. } => {}
                 } // &fv is dropped
-                  // fvを参照しないようにcloneする(あとでborrow_mutするため)
+                // fvを参照しないようにcloneする(あとでborrow_mutするため)
                 let Some(fv_t) = sup_fv.constraint().unwrap().get_type().cloned() else {
                     return Err(TyCheckErrors::from(TyCheckError::feature_error(
                         self.ctx.cfg.input.clone(),
@@ -809,7 +812,7 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
                             self.ctx,
                             self.loc.loc(),
                             &format!("unifying {l} and {tp}")
-                        )
+                        );
                     }
                 };
                 self.sub_unify_tp(maybe_sub, &sup, _variance, allow_divergence)
@@ -822,7 +825,7 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
                             self.ctx,
                             self.loc.loc(),
                             &format!("unifying {tp} and {r}")
-                        )
+                        );
                     }
                 };
                 self.sub_unify_tp(&sub, maybe_sup, _variance, allow_divergence)
@@ -980,9 +983,10 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
             | (Predicate::Value(ValueObj::Bool(b)), call @ Predicate::Call { .. }) => {
                 if let Ok(Predicate::Value(ValueObj::Bool(evaled))) =
                     self.ctx.eval_pred(call.clone())
-                    && &evaled == b {
-                        return Ok(());
-                    }
+                    && &evaled == b
+                {
+                    return Ok(());
+                }
                 Err(TyCheckErrors::from(TyCheckError::pred_unification_error(
                     self.ctx.cfg.input.clone(),
                     line!() as usize,
@@ -1402,9 +1406,10 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
                 // * sub_unify(Float, ?T(<: Structural{ .imag = ?U })) ==> ?U == Float
                 // * sub_unify(K(Int, 1), ?T(:> K(?A, ?N))) ==> ?A(:> Int), ?N == 1
                 if let Type::Refinement(refine) = maybe_sub
-                    && refine.t.addr_eq(maybe_super) {
-                        return Ok(());
-                    }
+                    && refine.t.addr_eq(maybe_super)
+                {
+                    return Ok(());
+                }
                 if let Some((sub, mut supe)) = super_fv.get_subsup() {
                     if !supe.is_recursive() {
                         self.sub_unify(maybe_sub, &supe)?;
@@ -1879,9 +1884,10 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
                     .eval_proj_call(*lhs.clone(), attr_name.clone(), args.clone(), self.loc)
                     .ok()
                     .and_then(|tp| self.ctx.convert_tp_into_type(tp).ok())
-                    && maybe_super != &evaled {
-                        self.sub_unify(maybe_sub, &evaled)?;
-                    }
+                    && maybe_super != &evaled
+                {
+                    self.sub_unify(maybe_sub, &evaled)?;
+                }
             }
             (
                 ProjCall {
@@ -1896,9 +1902,10 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
                     .eval_proj_call(*lhs.clone(), attr_name.clone(), args.clone(), self.loc)
                     .ok()
                     .and_then(|tp| self.ctx.convert_tp_into_type(tp).ok())
-                    && maybe_sub != &evaled {
-                        self.sub_unify(&evaled, maybe_super)?;
-                    }
+                    && maybe_sub != &evaled
+                {
+                    self.sub_unify(&evaled, maybe_super)?;
+                }
             }
             // TODO: Judgment for any number of preds
             (Refinement(sub), Refinement(supe)) => {
@@ -1949,7 +1956,7 @@ impl<L: Locational> Unifier<'_, '_, '_, L> {
                     &format!(
                         "{maybe_sub} can be a subtype of {maybe_super}, but failed to semi-unify"
                     )
-                )
+                );
             }
         }
         log!(info "sub_unified:\nmaybe_sub: {maybe_sub}\nmaybe_sup: {maybe_super}");
@@ -2275,10 +2282,12 @@ impl Context {
         let sub_self = sub_self.derefine();
         if self.subtype_of(super_self, &sub_self)
             && let Some(return_t) = subr.return_t()
-                && return_t.has_no_unbound_var() && !return_t.contains_type(&sub_self) {
-                    // callee.ref_t() == self_t
-                    let _ = unifier.sub_unify(super_self, &sub_self);
-                }
+            && return_t.has_no_unbound_var()
+            && !return_t.contains_type(&sub_self)
+        {
+            // callee.ref_t() == self_t
+            let _ = unifier.sub_unify(super_self, &sub_self);
+        }
         Ok(())
     }
 

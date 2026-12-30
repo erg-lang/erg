@@ -15,6 +15,7 @@ use erg_common::shared::{MappedRwLockReadGuard, RwLockReadGuard, Shared};
 use erg_common::spawn::spawn_new_thread;
 use erg_common::traits::Locational;
 
+use TokenKind::*;
 use erg_compiler::artifact::{BuildRunnable, Buildable};
 use erg_compiler::build_package::PackageBuilder;
 use erg_compiler::context::Context;
@@ -25,7 +26,6 @@ use erg_compiler::module::SharedCompilerResource;
 use erg_compiler::ty::constructors::{poly, ty_tp};
 use erg_compiler::ty::{HasType, ParamTy, Type};
 use erg_compiler::varinfo::{AbsLocation, Mutability, VarInfo, VarKind};
-use TokenKind::*;
 
 use lsp_types::{
     CompletionItem, CompletionItemKind, CompletionParams, CompletionResponse, Documentation,
@@ -34,7 +34,7 @@ use lsp_types::{
 
 use crate::_log;
 use crate::server::{DefaultFeatures, ELSResult, Flags, RedirectableStdout, Server};
-use crate::util::{self, loc_to_pos, loc_to_range, NormalizedUrl};
+use crate::util::{self, NormalizedUrl, loc_to_pos, loc_to_range};
 
 fn comp_item_kind(t: &Type, muty: Mutability) -> CompletionItemKind {
     match t {
@@ -662,25 +662,23 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
                 }
                 _ => None,
             });
-        if PYTHON_MODE
-            && let Some(receiver_t) = &receiver_t {
-                for (field, ty) in mod_ctx.context.fields(receiver_t) {
-                    let mut item =
-                        CompletionItem::new_simple(field.symbol.to_string(), ty.to_string());
-                    CompletionOrderSetter::new(
-                        &ty,
-                        &VarKind::Builtin,
-                        arg_pt.as_ref(),
-                        &mod_ctx.context,
-                        item.label.clone(),
-                    )
-                    .set(&mut item);
-                    item.kind = Some(comp_item_kind(&ty, Mutability::Immutable));
-                    self.set_pseudo_method_comp(&uri, pos, &comp_kind, &mut item)?;
-                    already_appeared.insert(item.label.clone());
-                    result.push(item);
-                }
+        if PYTHON_MODE && let Some(receiver_t) = &receiver_t {
+            for (field, ty) in mod_ctx.context.fields(receiver_t) {
+                let mut item = CompletionItem::new_simple(field.symbol.to_string(), ty.to_string());
+                CompletionOrderSetter::new(
+                    &ty,
+                    &VarKind::Builtin,
+                    arg_pt.as_ref(),
+                    &mod_ctx.context,
+                    item.label.clone(),
+                )
+                .set(&mut item);
+                item.kind = Some(comp_item_kind(&ty, Mutability::Immutable));
+                self.set_pseudo_method_comp(&uri, pos, &comp_kind, &mut item)?;
+                already_appeared.insert(item.label.clone());
+                result.push(item);
             }
+        }
         if let Some(receiver_t) = &receiver_t {
             result.extend(self.magic_completion_items(
                 &comp_kind,

@@ -10,15 +10,15 @@ use erg_common::io::Input;
 use erg_common::set::Set as HashSet;
 // use erg_common::dict::Dict as HashMap;
 use erg_common::traits::{Immutable, Locational, NestedDisplay, Stream, Traversable};
+use erg_common::{Str, fmt_vec_split_with};
 use erg_common::{
     fmt_option, fmt_vec, impl_display_for_enum, impl_display_from_nested,
     impl_displayable_stream_for_wrapper, impl_from_trait_for_enum, impl_locational,
     impl_locational_for_enum, impl_nested_display_for_chunk_enum, impl_nested_display_for_enum,
     impl_stream, impl_traversable_for_enum, impl_try_from_trait_for_enum,
 };
-use erg_common::{fmt_vec_split_with, Str};
 
-use crate::token::{Token, TokenKind, EQUAL};
+use crate::token::{EQUAL, Token, TokenKind};
 
 #[cfg(not(feature = "pylib"))]
 use erg_proc_macros::staticmethod as to_owned;

@@ -2,6 +2,7 @@
 use std::option::Option; // conflicting to Type::Option
 use std::path::{Path, PathBuf};
 
+use erg_common::Str;
 use erg_common::consts::{DEBUG_MODE, ERG_MODE, PYTHON_MODE};
 use erg_common::error::{ErrorCore, Location, SubMessage};
 use erg_common::io::Input;
@@ -9,7 +10,6 @@ use erg_common::pathutil::NormalizedPathBuf;
 use erg_common::set::Set;
 use erg_common::traits::{Locational, NoTypeDisplay, Stream};
 use erg_common::triple::Triple;
-use erg_common::Str;
 use erg_common::{
     dict, fmt_option, fmt_slice, get_hash, log, option_enum_unwrap, set, switch_lang,
 };
@@ -31,12 +31,12 @@ use Type::*;
 use crate::context::instantiate_spec::ConstTemplate;
 use crate::context::{Context, RegistrationMode, TraitImpl, TyVarCache, Variance};
 use crate::error::{
-    binop_to_dname, ordinal_num, readable_name, unaryop_to_dname, FailableOption,
-    SingleTyCheckResult, TyCheckError, TyCheckErrors, TyCheckResult,
+    FailableOption, SingleTyCheckResult, TyCheckError, TyCheckErrors, TyCheckResult,
+    binop_to_dname, ordinal_num, readable_name, unaryop_to_dname,
 };
 use crate::varinfo::{AbsLocation, Mutability, VarInfo, VarKind};
+use crate::{AccessKind, unreachable_error};
 use crate::{feature_error, hir};
-use crate::{unreachable_error, AccessKind};
 use RegistrationMode::*;
 
 use super::eval::UndoableLinkedList;
@@ -288,10 +288,11 @@ impl Context {
                 // e.g. ident.t: {Int}
                 if let Ok(refine) = <&RefinementType>::try_from(ident.ref_t())
                     && let Predicate::Equal { rhs, .. } = refine.pred.as_ref()
-                        && let Ok(t) = <&Type>::try_from(rhs)
-                            && let Some(ctxs) = self.get_nominal_super_type_ctxs(t) {
-                                return Ok(ctxs.into_iter().map(|ctx| &ctx.ctx).collect());
-                            }
+                    && let Ok(t) = <&Type>::try_from(rhs)
+                    && let Some(ctxs) = self.get_nominal_super_type_ctxs(t)
+                {
+                    return Ok(ctxs.into_iter().map(|ctx| &ctx.ctx).collect());
+                }
                 self.get_singular_ctxs_by_ident(&ident.raw, namespace)
             }
             hir::Expr::Accessor(hir::Accessor::Attr(attr)) => {
@@ -603,14 +604,15 @@ impl Context {
         namespace: &Context,
     ) -> Triple<VarInfo, TyCheckError> {
         if ident.inspect() == "Self"
-            && let Some(self_t) = self.rec_get_self_t() {
-                return self.rec_get_var_info(
-                    &Identifier::auto(self_t.local_name()),
-                    acc_kind,
-                    input,
-                    namespace,
-                );
-            }
+            && let Some(self_t) = self.rec_get_self_t()
+        {
+            return self.rec_get_var_info(
+                &Identifier::auto(self_t.local_name()),
+                acc_kind,
+                input,
+                namespace,
+            );
+        }
         if let Some(vi) = self.get_current_scope_var(&ident.name) {
             match self.validate_visibility(ident, vi, input, namespace) {
                 Ok(()) if acc_kind.matches(vi) => {
@@ -666,9 +668,9 @@ impl Context {
             && let Some(parent) = self
                 .get_outer_scope()
                 .or_else(|| self.get_builtins_not_self())
-            {
-                return parent.rec_get_var_info(ident, acc_kind, input, namespace);
-            }
+        {
+            return parent.rec_get_var_info(ident, acc_kind, input, namespace);
+        }
         Triple::None
     }
 
@@ -744,9 +746,9 @@ impl Context {
             && let Some(parent) = self
                 .get_outer_scope()
                 .or_else(|| self.get_builtins_not_self())
-            {
-                return parent.rec_get_decl_info(ident, acc_kind, input, namespace);
-            }
+        {
+            return parent.rec_get_decl_info(ident, acc_kind, input, namespace);
+        }
         Triple::None
     }
 
@@ -790,19 +792,19 @@ impl Context {
             });
             let t = free_var(self.level, constraint);
             if let Some(fv) = obj.ref_t().as_free()
-                && let Some((_sub, sup)) = fv.get_subsup() {
-                    let vis = self
-                        .instantiate_vis_modifier(&ident.vis)
-                        .unwrap_or(VisibilityModifier::Public);
-                    let structural = Type::Record(
-                        dict! { Field::new(vis, ident.inspect().clone()) => t.clone() },
-                    )
-                    .structuralize();
-                    let intersection = self.intersection(&sup, &structural);
-                    if intersection != Never {
-                        obj.ref_t().update_super(intersection, None, true);
-                    }
+                && let Some((_sub, sup)) = fv.get_subsup()
+            {
+                let vis = self
+                    .instantiate_vis_modifier(&ident.vis)
+                    .unwrap_or(VisibilityModifier::Public);
+                let structural =
+                    Type::Record(dict! { Field::new(vis, ident.inspect().clone()) => t.clone() })
+                        .structuralize();
+                let intersection = self.intersection(&sup, &structural);
+                if intersection != Never {
+                    obj.ref_t().update_super(intersection, None, true);
                 }
+            }
             let muty = Mutability::from(&ident.inspect()[..]);
             let vi = VarInfo::new(
                 t,
@@ -914,19 +916,20 @@ impl Context {
         expect: Option<&Type>,
     ) -> Triple<VarInfo, TyCheckError> {
         if let Ok(coerced) = self.coerce(obj.t(), &obj)
-            && &coerced != obj.ref_t() {
-                let hash = get_hash(obj.ref_t());
-                let list = UndoableLinkedList::new();
-                obj.ref_t().undoable_coerce(&list);
-                if hash == get_hash(obj.ref_t()) {
-                    return Triple::None;
-                }
-                if let Triple::Ok(vi) = self.get_attr_info(obj, ident, input, namespace, expect) {
-                    drop(list);
-                    obj.ref_t().destructive_link(&coerced);
-                    return Triple::Ok(vi);
-                }
+            && &coerced != obj.ref_t()
+        {
+            let hash = get_hash(obj.ref_t());
+            let list = UndoableLinkedList::new();
+            obj.ref_t().undoable_coerce(&list);
+            if hash == get_hash(obj.ref_t()) {
+                return Triple::None;
             }
+            if let Triple::Ok(vi) = self.get_attr_info(obj, ident, input, namespace, expect) {
+                drop(list);
+                obj.ref_t().destructive_link(&coerced);
+                return Triple::Ok(vi);
+            }
+        }
         Triple::None
     }
 
@@ -1255,24 +1258,25 @@ impl Context {
                     _ => {}
                 }
                 if self.subtype_of(ty, &input_t)
-                    && let Ok(instance) = self.instantiate(ty.clone(), obj) {
-                        let subst = self
-                            .substitute_call(
-                                obj,
-                                &None,
-                                &instance,
-                                pos_args,
-                                kw_args,
-                                (var_args, kw_var_args),
-                                self,
-                            )
-                            .is_ok();
-                        let eval = self.eval_t_params(instance, self.level, obj).is_ok();
-                        if subst && eval {
-                            debug_assert!(!ty.is_intersection_type());
-                            return Ok(ty.clone());
-                        }
+                    && let Ok(instance) = self.instantiate(ty.clone(), obj)
+                {
+                    let subst = self
+                        .substitute_call(
+                            obj,
+                            &None,
+                            &instance,
+                            pos_args,
+                            kw_args,
+                            (var_args, kw_var_args),
+                            self,
+                        )
+                        .is_ok();
+                    let eval = self.eval_t_params(instance, self.level, obj).is_ok();
+                    if subst && eval {
+                        debug_assert!(!ty.is_intersection_type());
+                        return Ok(ty.clone());
                     }
+                }
             }
             if let Some(default) = instance.default_intersection_type() {
                 debug_assert!(!default.is_intersection_type());
@@ -1370,21 +1374,22 @@ impl Context {
             let return_t = free_var(self.level, Constraint::new_type_of(Type));
             let mut subr_t = fn_met(obj.t(), nd_params, None, d_params, None, return_t);
             if let Some(fv) = obj.ref_t().as_free()
-                && let Some((_sub, sup)) = fv.get_subsup() {
-                    // avoid recursion
-                    *subr_t.mut_self_t().unwrap() = Failure;
-                    let vis = self
-                        .instantiate_vis_modifier(&attr_name.vis)
-                        .unwrap_or(VisibilityModifier::Public);
-                    let structural = Type::Record(
-                        dict! { Field::new(vis, attr_name.inspect().clone()) => subr_t.clone() },
-                    )
-                    .structuralize();
-                    let intersection = self.intersection(&sup, &structural);
-                    if intersection != Never {
-                        obj.ref_t().update_super(intersection, None, true);
-                    }
+                && let Some((_sub, sup)) = fv.get_subsup()
+            {
+                // avoid recursion
+                *subr_t.mut_self_t().unwrap() = Failure;
+                let vis = self
+                    .instantiate_vis_modifier(&attr_name.vis)
+                    .unwrap_or(VisibilityModifier::Public);
+                let structural = Type::Record(
+                    dict! { Field::new(vis, attr_name.inspect().clone()) => subr_t.clone() },
+                )
+                .structuralize();
+                let intersection = self.intersection(&sup, &structural);
+                if intersection != Never {
+                    obj.ref_t().update_super(intersection, None, true);
                 }
+            }
             let muty = Mutability::from(&attr_name.inspect()[..]);
             let vi = VarInfo::new(
                 subr_t,
@@ -1878,9 +1883,10 @@ impl Context {
                     log!(info "~> {after}\n");
                     *self_t = *after.clone();
                     if let Some(ident) = receiver.as_ident()
-                        && let Some(vi) = self.rec_get_mut_var_info(&ident.raw, AccessKind::Name) {
-                            vi.t = self_t.clone();
-                        }
+                        && let Some(vi) = self.rec_get_mut_var_info(&ident.raw, AccessKind::Name)
+                    {
+                        vi.t = self_t.clone();
+                    }
                 }
             }
             Ok(())
@@ -2224,9 +2230,10 @@ impl Context {
                 .filter(|pt| pt.name().is_some_and(|name| !passed_params.contains(name)))
             {
                 if let ParamTy::KwWithDefault { ty, default, .. } = &not_passed
-                    && let Err(mut es) = self.sub_unify(default, ty, obj, not_passed.name()) {
-                        errs.append(&mut es);
-                    }
+                    && let Err(mut es) = self.sub_unify(default, ty, obj, not_passed.name())
+                {
+                    errs.append(&mut es);
+                }
             }
         } else {
             let mut nth = 1;
@@ -2276,40 +2283,42 @@ impl Context {
                 && !self.subtype_of(
                     var_args.expr.ref_t(),
                     &poly("Iterable", vec![TyParam::t(Obj)]),
-                ) {
-                    let err = TyCheckError::type_mismatch_error(
-                        self.cfg.input.clone(),
-                        line!() as usize,
-                        var_args.loc(),
-                        self.caused_by(),
-                        "_",
-                        None,
-                        &poly("Iterable", vec![TyParam::t(Obj)]),
-                        var_args.expr.ref_t(),
-                        None,
-                        None,
-                    );
-                    errs.push(err);
-                }
+                )
+            {
+                let err = TyCheckError::type_mismatch_error(
+                    self.cfg.input.clone(),
+                    line!() as usize,
+                    var_args.loc(),
+                    self.caused_by(),
+                    "_",
+                    None,
+                    &poly("Iterable", vec![TyParam::t(Obj)]),
+                    var_args.expr.ref_t(),
+                    None,
+                    None,
+                );
+                errs.push(err);
+            }
             if let Some(kw_var_args) = kw_var_args
                 && !self.subtype_of(
                     kw_var_args.expr.ref_t(),
                     &poly("Mapping", vec![TyParam::t(Obj), TyParam::t(Obj)]),
-                ) {
-                    let err = TyCheckError::type_mismatch_error(
-                        self.cfg.input.clone(),
-                        line!() as usize,
-                        kw_var_args.loc(),
-                        self.caused_by(),
-                        "_",
-                        None,
-                        &poly("Mapping", vec![TyParam::t(Obj), TyParam::t(Obj)]),
-                        kw_var_args.expr.ref_t(),
-                        None,
-                        None,
-                    );
-                    errs.push(err);
-                }
+                )
+            {
+                let err = TyCheckError::type_mismatch_error(
+                    self.cfg.input.clone(),
+                    line!() as usize,
+                    kw_var_args.loc(),
+                    self.caused_by(),
+                    "_",
+                    None,
+                    &poly("Mapping", vec![TyParam::t(Obj), TyParam::t(Obj)]),
+                    kw_var_args.expr.ref_t(),
+                    None,
+                    None,
+                );
+                errs.push(err);
+            }
             if missing_params.is_empty() && (var_args.is_some() || kw_var_args.is_some()) {
                 return Err(TyCheckErrors::from(TyCheckError::too_many_args_error(
                     self.cfg.input.clone(),
@@ -2777,17 +2786,18 @@ impl Context {
         namespace: &Context,
     ) -> FailableOption<VarInfo> {
         if let Some(local) = obj.as_ident()
-            && local.vis().is_private() {
-                match &local.inspect()[..] {
-                    "match" => {
-                        return self.get_match_call_t(SubrKind::Func, pos_args, kw_args);
-                    }
-                    "match!" => {
-                        return self.get_match_call_t(SubrKind::Proc, pos_args, kw_args);
-                    }
-                    _ => {}
+            && local.vis().is_private()
+        {
+            match &local.inspect()[..] {
+                "match" => {
+                    return self.get_match_call_t(SubrKind::Func, pos_args, kw_args);
                 }
+                "match!" => {
+                    return self.get_match_call_t(SubrKind::Proc, pos_args, kw_args);
+                }
+                _ => {}
             }
+        }
         let found = self
             .search_callee_info(
                 obj,
@@ -3070,9 +3080,10 @@ impl Context {
                     return prev.unbound_name().as_ref() == Some(name.inspect());
                 }
             } else if let Ok(free) = <&FreeTyVar>::try_from(tp)
-                && let Some(prev) = free.get_undoable_root() {
-                    return prev.unbound_name().as_ref() == Some(name.inspect());
-                }
+                && let Some(prev) = free.get_undoable_root()
+            {
+                return prev.unbound_name().as_ref() == Some(name.inspect());
+            }
             tp.qual_name().as_ref() == Some(name.inspect())
         };
         let in_inout = |t: &Type, name: &VarName| {
@@ -3279,11 +3290,7 @@ impl Context {
                 {
                     acc.extend(ctxs);
                 }
-                if acc.is_empty() {
-                    None
-                } else {
-                    Some(acc)
-                }
+                if acc.is_empty() { None } else { Some(acc) }
             }
             Type::Or(tys) => {
                 let union = tys
@@ -3412,9 +3419,10 @@ impl Context {
                     rhs: TyParam::Value(ValueObj::Type(typ)),
                     ..
                 } = refine.pred.as_ref()
-                    && let Some(res) = self.get_nominal_type_ctx(typ.typ()) {
-                        return Some(res);
-                    }
+                    && let Some(res) = self.get_nominal_type_ctx(typ.typ())
+                {
+                    return Some(res);
+                }
                 if let Some(res) = self.get_nominal_type_ctx(&refine.t) {
                     return Some(res);
                 }
@@ -3438,9 +3446,9 @@ impl Context {
                         .get_builtins_not_self()
                         .unwrap_or(self)
                         .rec_local_get_mono_type("QuantifiedFuncMetaType")
-                    {
-                        return Some(ctx);
-                    }
+                {
+                    return Some(ctx);
+                }
                 if let Some(ctx) = self
                     .get_builtins_not_self()
                     .unwrap_or(self)
@@ -3456,9 +3464,9 @@ impl Context {
                             .get_builtins_not_self()
                             .unwrap_or(self)
                             .rec_local_get_mono_type("FuncMetaType")
-                        {
-                            return Some(ctx);
-                        }
+                    {
+                        return Some(ctx);
+                    }
                     if let Some(ctx) = self
                         .get_builtins_not_self()
                         .unwrap_or(self)
@@ -3473,9 +3481,9 @@ impl Context {
                             .get_builtins_not_self()
                             .unwrap_or(self)
                             .rec_local_get_mono_type("ProcMetaType")
-                        {
-                            return Some(ctx);
-                        }
+                    {
+                        return Some(ctx);
+                    }
                     if let Some(ctx) = self
                         .get_builtins_not_self()
                         .unwrap_or(self)
@@ -3497,9 +3505,9 @@ impl Context {
                         .get_builtins_not_self()
                         .unwrap_or(self)
                         .rec_local_get_mono_type("RecordMetaType")
-                    {
-                        return Some(ctx);
-                    }
+                {
+                    return Some(ctx);
+                }
                 return self
                     .get_builtins_not_self()
                     .unwrap_or(self)
@@ -3537,9 +3545,10 @@ impl Context {
             }
             Type::Proj { lhs, rhs } => {
                 if let Ok(evaled) = self.eval_proj(*lhs.clone(), rhs.clone(), self.level, &())
-                    && typ != &evaled {
-                        return self.get_nominal_type_ctx(&evaled);
-                    }
+                    && typ != &evaled
+                {
+                    return self.get_nominal_type_ctx(&evaled);
+                }
             }
             Type::ProjCall {
                 lhs,
@@ -3552,10 +3561,10 @@ impl Context {
                     args.clone(),
                     self.level,
                     &(),
-                )
-                    && typ != &evaled {
-                        return self.get_nominal_type_ctx(&evaled);
-                    }
+                ) && typ != &evaled
+                {
+                    return self.get_nominal_type_ctx(&evaled);
+                }
             }
             other => {
                 log!("{other} has no nominal definition");
@@ -3622,9 +3631,10 @@ impl Context {
             }
             Type::Proj { lhs, rhs } => {
                 if let Ok(evaled) = self.eval_proj(*lhs.clone(), rhs.clone(), self.level, &())
-                    && typ != &evaled {
-                        return self.get_mut_nominal_type_ctx(&evaled);
-                    }
+                    && typ != &evaled
+                {
+                    return self.get_mut_nominal_type_ctx(&evaled);
+                }
             }
             Type::ProjCall {
                 lhs,
@@ -3637,10 +3647,10 @@ impl Context {
                     args.clone(),
                     self.level,
                     &(),
-                )
-                    && typ != &evaled {
-                        return self.get_mut_nominal_type_ctx(&evaled);
-                    }
+                ) && typ != &evaled
+                {
+                    return self.get_mut_nominal_type_ctx(&evaled);
+                }
             }
             other => {
                 log!("{other} has no nominal definition");
@@ -3730,9 +3740,10 @@ impl Context {
         #[cfg(feature = "py_compat")]
         let name = self.erg_to_py_names.get(name).map_or(name, |s| &s[..]);
         if name == "Self"
-            && let Some(ty) = self.rec_get_self_t() {
-                return self.rec_get_const_obj(&ty.local_name());
-            }
+            && let Some(ty) = self.rec_get_self_t()
+        {
+            return self.rec_get_const_obj(&ty.local_name());
+        }
         if let Some(val) = self.consts.get(name) {
             return Some(val);
         }
@@ -3820,13 +3831,15 @@ impl Context {
         }
         let typ = Type::Mono(Str::rc(name));
         if self.name.starts_with(&typ.namespace()[..])
-            && let Some(ctx) = self.rec_local_get_mono_type(&typ.local_name()) {
-                return Some(ctx);
-            }
+            && let Some(ctx) = self.rec_local_get_mono_type(&typ.local_name())
+        {
+            return Some(ctx);
+        }
         if let Some(ctx) = self.get_namespace(&typ.namespace())
-            && let Some(ctx) = ctx.rec_local_get_mono_type(&typ.local_name()) {
-                return Some(ctx);
-            }
+            && let Some(ctx) = ctx.rec_local_get_mono_type(&typ.local_name())
+        {
+            return Some(ctx);
+        }
         None
     }
 
@@ -3861,13 +3874,15 @@ impl Context {
         }
         let typ = Type::Mono(Str::rc(name));
         if self.name.starts_with(&typ.namespace()[..])
-            && let Some(ctx) = self.rec_local_get_poly_type(&typ.local_name()) {
-                return Some(ctx);
-            }
+            && let Some(ctx) = self.rec_local_get_poly_type(&typ.local_name())
+        {
+            return Some(ctx);
+        }
         if let Some(ctx) = self.get_namespace(&typ.namespace())
-            && let Some(ctx) = ctx.rec_local_get_poly_type(&typ.local_name()) {
-                return Some(ctx);
-            }
+            && let Some(ctx) = ctx.rec_local_get_poly_type(&typ.local_name())
+        {
+            return Some(ctx);
+        }
         None
     }
 
@@ -3916,13 +3931,15 @@ impl Context {
         }
         let typ = Type::Mono(Str::rc(name));
         if self.name.starts_with(&typ.namespace()[..])
-            && let Some(ctx) = self.rec_local_get_type(&typ.local_name()) {
-                return Some(ctx);
-            }
+            && let Some(ctx) = self.rec_local_get_type(&typ.local_name())
+        {
+            return Some(ctx);
+        }
         if let Some(ctx) = self.get_namespace(&typ.namespace())
-            && let Some(ctx) = ctx.rec_local_get_type(&typ.local_name()) {
-                return Some(ctx);
-            }
+            && let Some(ctx) = ctx.rec_local_get_type(&typ.local_name())
+        {
+            return Some(ctx);
+        }
         None
     }
 
@@ -4194,9 +4211,10 @@ impl Context {
         }
         if let Some(additional) = gen_type.additional()
             && let Type::Record(rec) = additional.typ()
-                && let Some(t) = rec.get(attr) {
-                    return Some(t);
-                }
+            && let Some(t) = rec.get(attr)
+        {
+            return Some(t);
+        }
         None
     }
 
@@ -4514,13 +4532,15 @@ impl Context {
 
     pub(crate) fn get_instance_attr(&self, name: &str) -> Option<&VarInfo> {
         if let Some(vi) = self.locals.get(name)
-            && vi.kind.is_instance_attr() {
-                return Some(vi);
-            }
+            && vi.kind.is_instance_attr()
+        {
+            return Some(vi);
+        }
         if let Some(vi) = self.decls.get(name)
-            && vi.kind.is_instance_attr() {
-                return Some(vi);
-            }
+            && vi.kind.is_instance_attr()
+        {
+            return Some(vi);
+        }
         if self.kind.is_method_def() {
             self.get_nominal_type_ctx(&mono(&self.name))
                 .and_then(|ctx| ctx.get_instance_attr(name))
@@ -4572,9 +4592,10 @@ impl Context {
                 return Some((k, v));
             }
         } else if let Some((k, v)) = self.decls.get_key_value(name)
-            && !v.kind.is_instance_attr() {
-                return Some((k, v));
-            }
+            && !v.kind.is_instance_attr()
+        {
+            return Some((k, v));
+        }
         if self.kind.is_method_def() {
             self.get_nominal_type_ctx(&mono(&self.name))
                 .and_then(|ctx| ctx.get_class_attr(name))

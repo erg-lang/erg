@@ -11,11 +11,11 @@ use erg_compiler::context::{Context, ModuleContext};
 use erg_compiler::error::CompileErrors;
 use erg_compiler::lower::ASTLowerer;
 
+use erg_compiler::ty::Type::*;
 use erg_compiler::ty::constructors::{
     func0, func1, func2, kw, list_t, mono, nd_func, nd_proc, or, poly, proc1, subtype_q, ty_tp,
     type_q, unknown_len_list_mut, unknown_len_list_t, v_enum,
 };
-use erg_compiler::ty::Type::*;
 
 fn load_file(path: &'static str) -> Result<ModuleContext, CompileErrors> {
     let mut cfg = ErgConfig::with_main_path(path.into());

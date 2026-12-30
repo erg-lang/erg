@@ -3,7 +3,7 @@
 //! エラー処理に関する汎用的なコンポーネントを提供する
 use std::cmp::{self, Ordering};
 use std::fmt;
-use std::io::{stderr, BufWriter, Write as _};
+use std::io::{BufWriter, Write as _, stderr};
 
 use crate::io::{Input, InputKind};
 use crate::style::Attribute;
@@ -11,8 +11,8 @@ use crate::style::Characters;
 use crate::style::Color;
 use crate::style::StyledStr;
 use crate::style::StyledStrings;
-use crate::style::Theme;
 use crate::style::THEME;
+use crate::style::Theme;
 use crate::traits::{Locational, Stream};
 use crate::{impl_display_from_debug, switch_lang};
 
@@ -474,11 +474,7 @@ impl Location {
     }
 
     pub const fn unknown_or(&self, other: Self) -> Self {
-        if self.is_unknown() {
-            other
-        } else {
-            *self
-        }
+        if self.is_unknown() { other } else { *self }
     }
 
     /// 1-origin

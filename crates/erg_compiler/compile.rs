@@ -9,8 +9,8 @@ use erg_common::error::{ErrorDisplay, ErrorKind, MultiErrorDisplay};
 use erg_common::log;
 use erg_common::traits::{BlockKind, ExitStatus, New, Runnable, Stream};
 
-use erg_parser::ast::{VarName, AST};
 use erg_parser::ParserRunner;
+use erg_parser::ast::{AST, VarName};
 
 use crate::artifact::{Buildable, CompleteArtifact, ErrorArtifact};
 use crate::build_package::PackageBuilder;

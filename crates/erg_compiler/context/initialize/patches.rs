@@ -7,8 +7,8 @@ use crate::ty::value::ValueObj;
 use crate::ty::{Type, Visibility};
 use Type::*;
 
-use crate::context::initialize::*;
 use crate::context::Context;
+use crate::context::initialize::*;
 use crate::varinfo::Mutability;
 use Mutability::*;
 

@@ -1,9 +1,9 @@
 use std::mem;
 
+use erg_common::Str;
 use erg_common::consts::DEBUG_MODE;
 use erg_common::set::Set;
 use erg_common::traits::{Locational, Stream};
-use erg_common::Str;
 use erg_common::{dict, fn_name, get_hash, set};
 #[allow(unused_imports)]
 use erg_common::{fmt_vec, log};
@@ -1740,11 +1740,7 @@ impl Context {
                     Ok(t) => lambda.t = t,
                     Err(es) => errs.extend(es),
                 }
-                if !errs.is_empty() {
-                    Err(errs)
-                } else {
-                    Ok(())
-                }
+                if !errs.is_empty() { Err(errs) } else { Ok(()) }
             }
             hir::Expr::ClassDef(class_def) => {
                 for def in class_def.all_methods_mut() {

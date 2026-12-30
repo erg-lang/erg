@@ -26,9 +26,10 @@ fn test_open() -> Result<(), Box<dyn std::error::Error>> {
     client.notify_open(FILE_A)?;
     // log, work-done, etc.
     client.wait_messages(6)?;
-    assert!(client.responses.iter().any(|val| val
-        .to_string()
-        .contains("tests/a.er passed, found warns: 0")));
+    assert!(client.responses.iter().any(|val| {
+        val.to_string()
+            .contains("tests/a.er passed, found warns: 0")
+    }));
     Ok(())
 }
 
@@ -97,9 +98,11 @@ fn test_neighbor_completion() -> Result<(), Box<dyn std::error::Error>> {
     let resp = client.request_completion(uri.raw(), 2, 0, "n")?;
     if let Some(CompletionResponse::Array(items)) = resp {
         assert!(items.len() >= 40);
-        assert!(items
-            .iter()
-            .any(|item| item.label == "neighbor (import from b)"));
+        assert!(
+            items
+                .iter()
+                .any(|item| item.label == "neighbor (import from b)")
+        );
         Ok(())
     } else {
         Err(format!("not items: {resp:?}").into())
@@ -120,9 +123,11 @@ fn test_pymodule_completion() -> Result<(), Box<dyn std::error::Error>> {
     let resp = client.request_completion(uri.raw(), 2, 0, "c")?;
     if let Some(CompletionResponse::Array(items)) = resp {
         assert!(items.len() >= 100);
-        assert!(items
-            .iter()
-            .any(|item| item.label == "cos (import from math)"));
+        assert!(
+            items
+                .iter()
+                .any(|item| item.label == "cos (import from math)")
+        );
         Ok(())
     } else {
         Err(format!("not items: {resp:?}").into())
@@ -203,9 +208,10 @@ fn test_rename() -> Result<(), Box<dyn std::error::Error>> {
     let edit = client
         .request_rename(uri.clone().raw(), 1, 5, "y")?
         .unwrap();
-    assert!(edit
-        .changes
-        .is_some_and(|changes| changes.values().next().unwrap().len() == 2));
+    assert!(
+        edit.changes
+            .is_some_and(|changes| changes.values().next().unwrap().len() == 2)
+    );
     client.notify_open(FILE_C)?;
     client.notify_open(FILE_B)?;
     let uri_b = NormalizedUrl::from_file_path(Path::new(FILE_B).canonicalize()?)?;
@@ -414,10 +420,12 @@ fn test_dependents_check() -> Result<(), Box<dyn std::error::Error>> {
     let b_diags = client.wait_diagnostics()?;
     assert_eq!(b_diags.diagnostics.len(), 1, "{:?}", b_diags.diagnostics,);
     let c_diags = client.wait_diagnostics()?;
-    assert!(c_diags
-        .diagnostics
-        .iter()
-        .all(|diag| !diag.message.contains("expected: Indent, got: EOF")));
+    assert!(
+        c_diags
+            .diagnostics
+            .iter()
+            .all(|diag| !diag.message.contains("expected: Indent, got: EOF"))
+    );
     Ok(())
 }
 

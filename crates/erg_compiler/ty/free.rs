@@ -4,14 +4,14 @@ use std::hash::{Hash, Hasher};
 use std::mem;
 use std::sync::atomic::AtomicUsize;
 
+use erg_common::Str;
 use erg_common::consts::DEBUG_MODE;
 use erg_common::shared::Forkable;
 use erg_common::traits::{LimitedDisplay, StructuralEq};
-use erg_common::Str;
 use erg_common::{addr, addr_eq, log};
 
-use super::typaram::TyParam;
 use super::Type;
+use super::typaram::TyParam;
 
 pub type Level = usize;
 pub type Id = usize;

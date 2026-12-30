@@ -8,8 +8,8 @@ use erg_common::error::{ErrorCore, ErrorKind, Location, SubMessage};
 use erg_common::python_util::PythonVersion;
 use erg_common::serialize::DataTypePrefix;
 use erg_common::traits::ExitStatus;
-use erg_common::{fn_name, switch_lang};
 use erg_common::{ArcArray, Str};
+use erg_common::{fn_name, switch_lang};
 
 use super::codeobj::{CodeObj, FastKind};
 use super::constructors::list_t;

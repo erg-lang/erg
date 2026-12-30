@@ -2,12 +2,12 @@ use erg_common::error::Location;
 use erg_common::traits::{Locational, Stream};
 use erg_common::{fn_name, log, set};
 
+use crate::Parser;
 use crate::ast::*;
 use crate::debug_call_info;
 use crate::debug_exit_info;
 use crate::error::{ParseError, ParseResult};
 use crate::token::{Token, TokenKind};
-use crate::Parser;
 
 impl Parser {
     /// Call: F(x) -> SubrSignature: F(x)

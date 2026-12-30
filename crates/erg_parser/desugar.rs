@@ -8,11 +8,11 @@ use erg_common::consts::PYTHON_MODE;
 use erg_common::error::Location;
 use erg_common::fresh::FreshNameGenerator;
 use erg_common::traits::{Locational, Stream};
-use erg_common::{debug_power_assert, Str};
+use erg_common::{Str, debug_power_assert};
 use erg_common::{enum_unwrap, get_hash, log, set};
 
 use crate::ast::{
-    Accessor, Args, BinOp, Block, Call, ClassAttr, ClassAttrs, ClassDef, Compound, ConstExpr,
+    AST, Accessor, Args, BinOp, Block, Call, ClassAttr, ClassAttrs, ClassDef, Compound, ConstExpr,
     DataPack, Def, DefBody, DefId, DefaultParamSignature, Dict, DictComprehension, Dummy, Expr,
     GuardClause, Identifier, InlineModule, KeyValue, KwArg, Lambda, LambdaSignature, List,
     ListComprehension, ListTypeSpec, ListWithLength, Literal, Methods, MixedRecord, Module,
@@ -21,9 +21,9 @@ use crate::ast::{
     RecordAttrOrIdent, RecordAttrs, RecordTypeSpec, Set as astSet, SetComprehension, SetWithLength,
     Signature, SubrSignature, Tuple, TupleTypeSpec, TypeAppArgs, TypeAppArgsKind, TypeBoundSpecs,
     TypeSpec, TypeSpecWithOp, UnaryOp, VarName, VarPattern, VarRecordAttr, VarSignature,
-    VisModifierSpec, AST,
+    VisModifierSpec,
 };
-use crate::token::{Token, TokenKind, COLON, DOT};
+use crate::token::{COLON, DOT, Token, TokenKind};
 
 pub fn symop_to_dname(op: &str) -> Option<&'static str> {
     match op {

@@ -5,7 +5,7 @@ use lsp_types::{DocumentHighlight, DocumentHighlightKind, DocumentHighlightParam
 
 use crate::_log;
 use crate::server::{ELSResult, RedirectableStdout, Server};
-use crate::util::{loc_to_range, NormalizedUrl};
+use crate::util::{NormalizedUrl, loc_to_range};
 
 impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
     pub(crate) fn handle_document_highlight(
@@ -27,20 +27,21 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
             return res;
         };
         if let Some(tok) = self.file_cache.get_symbol(uri, pos)
-            && let Some(vi) = visitor.get_info(&tok) {
-                if let Some(range) = loc_to_range(vi.def_loc.loc) {
-                    res.push(DocumentHighlight {
-                        range,
-                        kind: Some(DocumentHighlightKind::WRITE),
-                    });
-                }
-                for reference in self.get_refs_from_abs_loc(&vi.def_loc) {
-                    res.push(DocumentHighlight {
-                        range: reference.range,
-                        kind: Some(DocumentHighlightKind::READ),
-                    });
-                }
+            && let Some(vi) = visitor.get_info(&tok)
+        {
+            if let Some(range) = loc_to_range(vi.def_loc.loc) {
+                res.push(DocumentHighlight {
+                    range,
+                    kind: Some(DocumentHighlightKind::WRITE),
+                });
             }
+            for reference in self.get_refs_from_abs_loc(&vi.def_loc) {
+                res.push(DocumentHighlight {
+                    range: reference.range,
+                    kind: Some(DocumentHighlightKind::READ),
+                });
+            }
+        }
         res
     }
 }

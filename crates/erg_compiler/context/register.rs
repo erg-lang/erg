@@ -403,12 +403,14 @@ impl Context {
                 errs.extend(es);
             }
             if let Some(sig_t) = sig_t
-                && sig_t.return_t.has_no_unbound_var() && !sig_t.return_t.contains_type(spec_t) {
-                    // spec_t == self_t
-                    if let Err(es) = self.sub_unify(&self_t, spec_t, name, Some(name.inspect())) {
-                        errs.extend(es);
-                    }
+                && sig_t.return_t.has_no_unbound_var()
+                && !sig_t.return_t.contains_type(spec_t)
+            {
+                // spec_t == self_t
+                if let Err(es) = self.sub_unify(&self_t, spec_t, name, Some(name.inspect())) {
+                    errs.extend(es);
                 }
+            }
         } else {
             log!(err "self_t is None");
         }
@@ -727,9 +729,9 @@ impl Context {
             if let Some(var_params) = &mut params.var_params
                 && let Err(es) =
                     self.assign_param(var_params, None, None, tmp_tv_cache, ParamKind::VarParams)
-                {
-                    errs.extend(es);
-                }
+            {
+                errs.extend(es);
+            }
             for default in params.defaults.iter_mut() {
                 if let Err(es) = self.assign_param(
                     &mut default.sig,
@@ -748,9 +750,10 @@ impl Context {
                     None,
                     tmp_tv_cache,
                     ParamKind::KwVarParams,
-                ) {
-                    errs.extend(es);
-                }
+                )
+            {
+                errs.extend(es);
+            }
         }
         if errs.is_empty() { Ok(()) } else { Err(errs) }
     }
@@ -1250,9 +1253,10 @@ impl Context {
                         total_errs.extend(errs);
                     }
                     if def.def_kind().is_import()
-                        && let Err(errs) = self.pre_import(def) {
-                            total_errs.extend(errs);
-                        }
+                        && let Err(errs) = self.pre_import(def)
+                    {
+                        total_errs.extend(errs);
+                    }
                 }
                 ast::Expr::ClassDef(class_def) => {
                     if let Err(errs) = self.register_def(&class_def.def) {
@@ -1273,9 +1277,9 @@ impl Context {
                         // assume the class has implemented the trait, regardless of whether the implementation is correct
                         if let Some((trait_, trait_loc)) = &impl_trait
                             && let Err(errs) = self.register_trait_impl(&class, trait_, *trait_loc)
-                            {
-                                total_errs.extend(errs);
-                            }
+                        {
+                            total_errs.extend(errs);
+                        }
                         let kind =
                             ContextKind::MethodDefs(impl_trait.as_ref().map(|(t, _)| t.clone()));
                         self.grow(&class.local_name(), kind, vis.clone(), None);
@@ -1290,9 +1294,9 @@ impl Context {
                                     if let Some(ident) = decl.expr.as_ident()
                                         && let Err((_, errs)) =
                                             self.declare_var(ident, &decl.t_spec)
-                                        {
-                                            total_errs.extend(errs);
-                                        }
+                                    {
+                                        total_errs.extend(errs);
+                                    }
                                 }
                                 _ => {}
                             }
@@ -1327,9 +1331,10 @@ impl Context {
                         continue;
                     }
                     if let Some(ident) = tasc.expr.as_ident()
-                        && let Err((_, errs)) = self.declare_var(ident, &tasc.t_spec) {
-                            total_errs.extend(errs);
-                        }
+                        && let Err((_, errs)) = self.declare_var(ident, &tasc.t_spec)
+                    {
+                        total_errs.extend(errs);
+                    }
                 }
                 ast::Expr::Call(call) if PYTHON_MODE => {
                     if let Err(errs) = self.register_control_defs(call) {
@@ -1583,9 +1588,9 @@ impl Context {
                     if let Some(ident) = sig.ident()
                         && let Err(es) =
                             self.register_gen_const(ident, obj, call, def.def_kind().is_other())
-                        {
-                            errs.extend(es);
-                        }
+                    {
+                        errs.extend(es);
+                    }
                 } else if let Err((_, es)) = self.pre_define_var(sig, id) {
                     errs.extend(es);
                 }
@@ -2118,9 +2123,10 @@ impl Context {
                                 t: Type::Record(rec),
                                 ..
                             } = additional
-                                && let Err(es) = self.register_instance_attrs(&mut ctx, rec, call) {
-                                    errs.extend(es);
-                                }
+                                && let Err(es) = self.register_instance_attrs(&mut ctx, rec, call)
+                            {
+                                errs.extend(es);
+                            }
                             let param_t = if let Some(Type::Record(rec)) = param_t {
                                 let mut rec = rec.clone();
                                 rec.remove_entries(&invalid_fields);
@@ -2293,21 +2299,22 @@ impl Context {
             let varname = VarName::from_str(field.symbol.clone());
             if let Some(sup_ctx) = sup_ctx
                 && let Some(sup_vi) = sup_ctx.decls.get(&varname)
-                    && !self.subtype_of(sub_t, &sup_vi.t) {
-                        invalid_fields.insert(field.clone());
-                        errs.push(CompileError::type_mismatch_error(
-                            self.cfg.input.clone(),
-                            line!() as usize,
-                            loc,
-                            self.caused_by(),
-                            &field.symbol,
-                            None,
-                            &sup_vi.t,
-                            sub_t,
-                            None,
-                            None,
-                        ));
-                    }
+                && !self.subtype_of(sub_t, &sup_vi.t)
+            {
+                invalid_fields.insert(field.clone());
+                errs.push(CompileError::type_mismatch_error(
+                    self.cfg.input.clone(),
+                    line!() as usize,
+                    loc,
+                    self.caused_by(),
+                    &field.symbol,
+                    None,
+                    &sup_vi.t,
+                    sub_t,
+                    None,
+                    None,
+                ));
+            }
         }
         if errs.is_empty() {
             Ok(())
@@ -2711,40 +2718,41 @@ impl Context {
             path.parent()
         };
         if let Some(parent) = parent
-            && DirKind::from(parent).is_erg_module() {
-                let parent = parent.join("__init__.er");
-                let parent_module = if let Some(parent) = self.get_mod_with_path(&parent) {
-                    Some(parent)
-                } else {
-                    self.get_mod_with_path(&parent)
+            && DirKind::from(parent).is_erg_module()
+        {
+            let parent = parent.join("__init__.er");
+            let parent_module = if let Some(parent) = self.get_mod_with_path(&parent) {
+                Some(parent)
+            } else {
+                self.get_mod_with_path(&parent)
+            };
+            if let Some(parent_module) = parent_module {
+                let import_err = |line| {
+                    TyCheckErrors::from(TyCheckError::import_error(
+                        self.cfg.input.clone(),
+                        line as usize,
+                        format!("module `{__name__}` is not public"),
+                        loc.loc(),
+                        self.caused_by(),
+                        None,
+                        None,
+                    ))
                 };
-                if let Some(parent_module) = parent_module {
-                    let import_err = |line| {
-                        TyCheckErrors::from(TyCheckError::import_error(
-                            self.cfg.input.clone(),
-                            line as usize,
-                            format!("module `{__name__}` is not public"),
-                            loc.loc(),
-                            self.caused_by(),
-                            None,
-                            None,
-                        ))
-                    };
-                    let file_stem = if file_kind.is_init_er() {
-                        path.parent().and_then(|p| p.file_stem())
-                    } else {
-                        path.file_stem()
-                    };
-                    let mod_name = file_stem.unwrap_or_default().to_string_lossy();
-                    if let Some((_, vi)) = parent_module.get_var_info(&mod_name) {
-                        if !vi.vis.compatible(&ast::AccessModifier::Public, self) {
-                            return Err(import_err(line!()));
-                        }
-                    } else {
+                let file_stem = if file_kind.is_init_er() {
+                    path.parent().and_then(|p| p.file_stem())
+                } else {
+                    path.file_stem()
+                };
+                let mod_name = file_stem.unwrap_or_default().to_string_lossy();
+                if let Some((_, vi)) = parent_module.get_var_info(&mod_name) {
+                    if !vi.vis.compatible(&ast::AccessModifier::Public, self) {
                         return Err(import_err(line!()));
                     }
+                } else {
+                    return Err(import_err(line!()));
                 }
             }
+        }
         Ok(())
     }
 
@@ -2853,13 +2861,14 @@ impl Context {
                 }
                 // { r.x in Int } =>  { r in Structural { .x = Int } }
                 else if let ast::Expr::Accessor(ast::Accessor::Attr(attr)) = target
-                    && attr.obj.as_ref() == expr {
-                        let mut rec = Dict::new();
-                        let vis = self.instantiate_vis_modifier(&attr.ident.vis).ok()?;
-                        let field = Field::new(vis, attr.ident.inspect().clone());
-                        rec.insert(field, *guard.to.clone());
-                        return Some(Type::Record(rec).structuralize());
-                    }
+                    && attr.obj.as_ref() == expr
+                {
+                    let mut rec = Dict::new();
+                    let vis = self.instantiate_vis_modifier(&attr.ident.vis).ok()?;
+                    let field = Field::new(vis, attr.ident.inspect().clone());
+                    rec.insert(field, *guard.to.clone());
+                    return Some(Type::Record(rec).structuralize());
+                }
             }
         }
         None
@@ -3110,22 +3119,25 @@ impl Context {
         let mut res = false;
         for param in params.non_defaults.iter() {
             if let Some(expr) = param.t_spec.as_ref().map(|ts| &ts.t_spec_as_expr)
-                && self.inc_ref_expr(expr, namespace, tmp_tv_cache) {
-                    res = true;
-                }
+                && self.inc_ref_expr(expr, namespace, tmp_tv_cache)
+            {
+                res = true;
+            }
         }
         if let Some(expr) = params
             .var_params
             .as_ref()
             .and_then(|p| p.t_spec.as_ref().map(|ts| &ts.t_spec_as_expr))
-            && self.inc_ref_expr(expr, namespace, tmp_tv_cache) {
-                res = true;
-            }
+            && self.inc_ref_expr(expr, namespace, tmp_tv_cache)
+        {
+            res = true;
+        }
         for param in params.defaults.iter() {
             if let Some(expr) = param.sig.t_spec.as_ref().map(|ts| &ts.t_spec_as_expr)
-                && self.inc_ref_expr(expr, namespace, tmp_tv_cache) {
-                    res = true;
-                }
+                && self.inc_ref_expr(expr, namespace, tmp_tv_cache)
+            {
+                res = true;
+            }
             if self.inc_ref_expr(&param.default_val, namespace, tmp_tv_cache) {
                 res = true;
             }
@@ -3134,9 +3146,10 @@ impl Context {
             .kw_var_params
             .as_ref()
             .and_then(|p| p.t_spec.as_ref().map(|ts| &ts.t_spec_as_expr))
-            && self.inc_ref_expr(expr, namespace, tmp_tv_cache) {
-                res = true;
-            }
+            && self.inc_ref_expr(expr, namespace, tmp_tv_cache)
+        {
+            res = true;
+        }
         res
     }
 
@@ -3162,9 +3175,10 @@ impl Context {
                     }
                 }
                 if let Some(arg) = call.args.var_args()
-                    && self.inc_ref_expr(&arg.expr, namespace, tmp_tv_cache) {
-                        res = true;
-                    }
+                    && self.inc_ref_expr(&arg.expr, namespace, tmp_tv_cache)
+                {
+                    res = true;
+                }
                 for arg in call.args.kw_args() {
                     if self.inc_ref_expr(&arg.expr, namespace, tmp_tv_cache) {
                         res = true;
@@ -3234,9 +3248,10 @@ impl Context {
                     }
                 }
                 if let Some(guard) = &comp.guard
-                    && self.inc_ref_expr(guard, namespace, tmp_tv_cache) {
-                        res = true;
-                    }
+                    && self.inc_ref_expr(guard, namespace, tmp_tv_cache)
+                {
+                    res = true;
+                }
                 res
             }
             ast::Expr::Dict(ast::Dict::Normal(dict)) => {
@@ -3259,9 +3274,10 @@ impl Context {
                     }
                 }
                 if let Some(guard) = &comp.guard
-                    && self.inc_ref_expr(guard, namespace, tmp_tv_cache) {
-                        res = true;
-                    }
+                    && self.inc_ref_expr(guard, namespace, tmp_tv_cache)
+                {
+                    res = true;
+                }
                 res
             }
             ast::Expr::TypeAscription(ascription) => {

@@ -2,7 +2,7 @@
 //!
 //! CPythonを呼び出すためのユーティリティー
 use std::env::{current_dir, set_current_dir, temp_dir};
-use std::fs::{canonicalize, remove_file, File};
+use std::fs::{File, canonicalize, remove_file};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
@@ -680,7 +680,9 @@ pub fn env_magic_number() -> u32 {
 }
 
 pub fn module_exists(py_command: &str, module: &str) -> bool {
-    let code = format!("import importlib; errc = 1 if importlib.util.find_spec('{module}') is None else 0; exit(errc)");
+    let code = format!(
+        "import importlib; errc = 1 if importlib.util.find_spec('{module}') is None else 0; exit(errc)"
+    );
     let out = if cfg!(windows) {
         Command::new("cmd")
             .arg("/C")

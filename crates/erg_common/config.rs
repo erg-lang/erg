@@ -3,18 +3,18 @@
 //! コマンドオプション(パーサー)を定義する
 use std::env;
 use std::fmt;
-use std::io::{stdin, IsTerminal, Read};
+use std::io::{IsTerminal, Read, stdin};
 use std::path::PathBuf;
 use std::process;
 use std::str::FromStr;
 
-use crate::help_messages::{command_message, mode_message, OPTIONS};
+use crate::ArcArray;
+use crate::help_messages::{OPTIONS, command_message, mode_message};
 use crate::io::{Input, Output};
 use crate::levenshtein::get_similar_name;
 use crate::normalize_path;
-use crate::python_util::{detect_magic_number, get_python_version, PythonVersion};
+use crate::python_util::{PythonVersion, detect_magic_number, get_python_version};
 use crate::serialize::{get_magic_num_from_bytes, get_ver_from_magic_num};
-use crate::ArcArray;
 
 #[cfg(not(feature = "pylib"))]
 use erg_proc_macros::{new, pyclass, pymethods};
@@ -551,7 +551,9 @@ USAGE:
                             }
                             Some(some) => {
                                 println!("invalid argument: {some}");
-                                println!("Do not pass options after the file path. If you want to pass runtime arguments, use `--` before them.");
+                                println!(
+                                    "Do not pass options after the file path. If you want to pass runtime arguments, use `--` before them."
+                                );
                                 process::exit(1);
                             }
                             _ => {}

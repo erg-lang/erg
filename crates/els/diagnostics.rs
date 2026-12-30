@@ -15,7 +15,7 @@ use serde_json::json;
 
 use erg_common::consts::PYTHON_MODE;
 use erg_common::dict::Dict;
-use erg_common::pathutil::{project_entry_dir_of, project_entry_file_of, NormalizedPathBuf};
+use erg_common::pathutil::{NormalizedPathBuf, project_entry_dir_of, project_entry_file_of};
 use erg_common::set::Set;
 use erg_common::spawn::{safe_yield, spawn_new_thread};
 use erg_common::style::*;
@@ -30,8 +30,8 @@ use erg_compiler::error::CompileErrors;
 use crate::_log;
 use crate::channels::WorkerMessage;
 use crate::diff::{ASTDiff, HIRDiff};
-use crate::server::{DefaultFeatures, ELSResult, RedirectableStdout, Server};
 use crate::server::{ASK_AUTO_SAVE_ID, HEALTH_CHECKER_ID};
+use crate::server::{DefaultFeatures, ELSResult, RedirectableStdout, Server};
 use crate::util::{self, NormalizedUrl};
 
 #[cfg(unix)]
@@ -420,12 +420,13 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
                             continue;
                         };
                         if latest_ver != ver
-                            && let Ok(code) = _self.file_cache.get_entire_code(&uri) {
-                                let mut checked = Set::new();
-                                let _ = _self.check_file(uri.clone(), code, &mut checked);
-                                _self.send_empty_diagnostics(checked).unwrap();
-                                file_vers.insert(uri, latest_ver);
-                            }
+                            && let Ok(code) = _self.file_cache.get_entire_code(&uri)
+                        {
+                            let mut checked = Set::new();
+                            let _ = _self.check_file(uri.clone(), code, &mut checked);
+                            _self.send_empty_diagnostics(checked).unwrap();
+                            file_vers.insert(uri, latest_ver);
+                        }
                     }
                     sleep(Duration::from_millis(500));
                 }

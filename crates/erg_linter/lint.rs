@@ -9,13 +9,13 @@ use erg_compiler::artifact::{Buildable, ErrorArtifact};
 use erg_compiler::build_package::PackageBuilder;
 use erg_compiler::error::{CompileError, CompileErrors, CompileWarnings};
 use erg_compiler::hir::{
-    Accessor, ClassDef, Def, Dict, Expr, List, Literal, Set, Signature, Tuple, HIR,
+    Accessor, ClassDef, Def, Dict, Expr, HIR, List, Literal, Set, Signature, Tuple,
 };
 use erg_compiler::module::SharedCompilerResource;
-use erg_compiler::ty::{value::TypeObj, Type, ValueObj};
+use erg_compiler::ty::{Type, ValueObj, value::TypeObj};
 
-use erg_parser::token::TokenKind;
 use erg_parser::ParserRunner;
+use erg_parser::token::TokenKind;
 
 use crate::warn::*;
 
@@ -169,19 +169,19 @@ impl Linter {
             && (binop.op.kind == TokenKind::GreEq
                 || binop.op.kind == TokenKind::LessEq
                 || binop.op.kind == TokenKind::DblEq)
-            {
-                let lhs = binop.lhs.as_ref();
-                let rhs = binop.rhs.as_ref();
-                if lhs == rhs {
-                    self.warns.push(tautology(
-                        self.input(),
-                        line!() as usize,
-                        self.caused_by(),
-                        binop.loc(),
-                        lhs.clone(),
-                    ));
-                }
+        {
+            let lhs = binop.lhs.as_ref();
+            let rhs = binop.rhs.as_ref();
+            if lhs == rhs {
+                self.warns.push(tautology(
+                    self.input(),
+                    line!() as usize,
+                    self.caused_by(),
+                    binop.loc(),
+                    lhs.clone(),
+                ));
             }
+        }
         self.check_recursively(&Self::lint_tautology, expr);
     }
 
@@ -248,14 +248,15 @@ impl Linter {
                 t: Type::Record(record),
                 ..
             }) = obj.base_or_sup()
-                && record.len() >= MAX_INSTANCE_ATTRIBUTES {
-                    self.warns.push(too_many_instance_attributes(
-                        self.input(),
-                        line!() as usize,
-                        self.caused_by(),
-                        expr.loc(),
-                    ));
-                }
+                && record.len() >= MAX_INSTANCE_ATTRIBUTES
+            {
+                self.warns.push(too_many_instance_attributes(
+                    self.input(),
+                    line!() as usize,
+                    self.caused_by(),
+                    expr.loc(),
+                ));
+            }
         } else {
             self.check_recursively(&Self::lint_too_many_instance_attributes, expr);
         }

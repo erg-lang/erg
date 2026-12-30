@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use erg_common::spawn::safe_yield;
 use erg_common::Str;
+use erg_common::spawn::safe_yield;
 use erg_compiler::artifact::BuildRunnable;
 use erg_compiler::erg_parser::ast::{ClassAttr, Expr, Literal};
 use erg_compiler::erg_parser::parse::Parsable;
@@ -178,9 +178,10 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
                         data: None,
                     });
                 } else if let Some((_, vi)) = mod_ctx.context.get_type_info(&typ)
-                    && let Some(doc) = self.gen_doc_link_from_vi(word, range, vi) {
-                        res.push(doc);
-                    }
+                    && let Some(doc) = self.gen_doc_link_from_vi(word, range, vi)
+                {
+                    res.push(doc);
+                }
                 col += word.len() as u32 + 1;
             }
             line += 1;

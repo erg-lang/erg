@@ -674,9 +674,7 @@ impl Input {
                 return Some(resolved);
             }
         }
-        if PYTHON_MODE
-            && let Ok(resolved) = self.resolve_py(path)
-        {
+        if PYTHON_MODE && let Ok(resolved) = self.resolve_py(path) {
             if cfg.respect_pyi && resolved.with_extension("pyi").exists() {
                 return Some(resolved.with_extension("pyi"));
             }

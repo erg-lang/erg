@@ -1,6 +1,7 @@
 use std::mem;
 use std::ops::Drop;
 
+use OpKind::*;
 use erg_common::consts::DEBUG_MODE;
 use erg_common::dict::Dict;
 use erg_common::error::Location;
@@ -9,9 +10,8 @@ use erg_common::log;
 use erg_common::set::Set;
 use erg_common::shared::Shared;
 use erg_common::traits::{Locational, Stream};
-use erg_common::{dict, fmt_vec, fn_name, set, set_recursion_limit, Triple};
 use erg_common::{ArcArray, Str};
-use OpKind::*;
+use erg_common::{Triple, dict, fmt_vec, fn_name, set, set_recursion_limit};
 
 use erg_parser::ast::Dict as AstDict;
 use erg_parser::ast::Set as AstSet;
@@ -362,11 +362,7 @@ impl<'c> Substituter<'c> {
                         errs.extend(err);
                     }
                 }
-                if !errs.is_empty() {
-                    Err(errs)
-                } else {
-                    Ok(())
-                }
+                if !errs.is_empty() { Err(errs) } else { Ok(()) }
             }
             _ => Ok(()),
         }
@@ -454,11 +450,7 @@ impl<'c> Substituter<'c> {
                         errs.extend(err);
                     }
                 }
-                if !errs.is_empty() {
-                    Err(errs)
-                } else {
-                    Ok(())
-                }
+                if !errs.is_empty() { Err(errs) } else { Ok(()) }
             }
             _ => Ok(()),
         }
@@ -590,9 +582,10 @@ impl Context {
                     }
                     if let Expr::Accessor(acc) = attr.obj.as_ref()
                         && let Some(mod_ctx) = self.get_mod_ctx_from_acc(acc)
-                            && let Ok(obj) = mod_ctx.eval_const_ident(&attr.ident) {
-                                return Ok(obj);
-                            }
+                        && let Ok(obj) = mod_ctx.eval_const_ident(&attr.ident)
+                    {
+                        return Ok(obj);
+                    }
                     Err((obj, err))
                 }
             },
@@ -652,18 +645,19 @@ impl Context {
             return Ok(val);
         }
         if let ValueObj::Type(t) = &obj
-            && let Some(sups) = self.get_nominal_super_type_ctxs(t.typ()) {
-                for ctx in sups {
-                    if let Some(val) = ctx.consts.get(ident.inspect()) {
-                        return Ok(val.clone());
-                    }
-                    for methods in ctx.methods_list.iter() {
-                        if let Some(v) = methods.consts.get(ident.inspect()) {
-                            return Ok(v.clone());
-                        }
+            && let Some(sups) = self.get_nominal_super_type_ctxs(t.typ())
+        {
+            for ctx in sups {
+                if let Some(val) = ctx.consts.get(ident.inspect()) {
+                    return Ok(val.clone());
+                }
+                for methods in ctx.methods_list.iter() {
+                    if let Some(v) = methods.consts.get(ident.inspect()) {
+                        return Ok(v.clone());
                     }
                 }
             }
+        }
         Err(EvalError::no_attr_error(
             self.cfg.input.clone(),
             line!() as usize,
@@ -2386,13 +2380,13 @@ impl Context {
                     };
                 }
                 if let Some(ValueObj::Subr(subr)) = self.rec_get_const_obj(&name)
-                    && let Ok(args) = self.convert_args(None, subr, params.clone(), t_loc) {
-                        let ret = self.call(subr.clone(), args, t_loc);
-                        if let Some(t) = ret.ok().and_then(|tp| self.convert_tp_into_type(tp).ok())
-                        {
-                            return Ok(t);
-                        }
+                    && let Ok(args) = self.convert_args(None, subr, params.clone(), t_loc)
+                {
+                    let ret = self.call(subr.clone(), args, t_loc);
+                    if let Some(t) = ret.ok().and_then(|tp| self.convert_tp_into_type(tp).ok()) {
+                        return Ok(t);
                     }
+                }
                 let t = poly(name, params);
                 if errs.is_empty() {
                     Ok(t)
@@ -2615,29 +2609,31 @@ impl Context {
             }
         }
         if let Some((sub, sup)) = lhs.as_free().and_then(|fv| fv.get_subsup())
-            && self.is_trait(&sup) && !self.trait_impl_exists(&sub, &sup) {
-                // link to `Never..Obj` to prevent double errors from being reported
-                lhs.destructive_link(&bounded(Never, Type::Obj));
-                let sub = if cfg!(feature = "debug") {
-                    sub
-                } else {
-                    self.coerce(sub, t_loc)?
-                };
-                let sup = if cfg!(feature = "debug") {
-                    sup
-                } else {
-                    self.coerce(sup, t_loc)?
-                };
-                return Err(EvalErrors::from(EvalError::no_trait_impl_error(
-                    self.cfg.input.clone(),
-                    line!() as usize,
-                    &sub,
-                    &sup,
-                    t_loc.loc(),
-                    self.caused_by(),
-                    self.get_simple_type_mismatch_hint(&sup, &sub),
-                )));
-            }
+            && self.is_trait(&sup)
+            && !self.trait_impl_exists(&sub, &sup)
+        {
+            // link to `Never..Obj` to prevent double errors from being reported
+            lhs.destructive_link(&bounded(Never, Type::Obj));
+            let sub = if cfg!(feature = "debug") {
+                sub
+            } else {
+                self.coerce(sub, t_loc)?
+            };
+            let sup = if cfg!(feature = "debug") {
+                sup
+            } else {
+                self.coerce(sup, t_loc)?
+            };
+            return Err(EvalErrors::from(EvalError::no_trait_impl_error(
+                self.cfg.input.clone(),
+                line!() as usize,
+                &sub,
+                &sup,
+                t_loc.loc(),
+                self.caused_by(),
+                self.get_simple_type_mismatch_hint(&sup, &sub),
+            )));
+        }
         // if the target can't be found in the supertype, the type will be dereferenced.
         // In many cases, it is still better to determine the type variable than if the target is not found.
         let coerced = self.coerce(lhs.clone(), t_loc)?;
@@ -2671,10 +2667,10 @@ impl Context {
         if let Some(ctx) = lhs.qual_name().and_then(|name| {
             self.get_same_name_context(&name)
                 .or_else(|| self.get_mod(&name))
-        })
-            && let Some(value) = ctx.rec_get_const_obj(&rhs) {
-                return Ok(TyParam::value(value.clone()));
-            }
+        }) && let Some(value) = ctx.rec_get_const_obj(&rhs)
+        {
+            return Ok(TyParam::value(value.clone()));
+        }
         let ty_ctxs = match self
             .get_tp_t(&lhs)
             .ok()
@@ -3852,29 +3848,31 @@ impl Context {
         }
         if let TyParam::FreeVar(fv) = &lhs
             && let Some((sub, sup)) = fv.get_subsup()
-                && self.is_trait(&sup) && !self.trait_impl_exists(&sub, &sup) {
-                    // to prevent double error reporting
-                    lhs.destructive_link(&TyParam::t(Never));
-                    let sub = if cfg!(feature = "debug") {
-                        sub
-                    } else {
-                        self.readable_type(sub)
-                    };
-                    let sup = if cfg!(feature = "debug") {
-                        sup
-                    } else {
-                        self.readable_type(sup)
-                    };
-                    return Err(EvalErrors::from(EvalError::no_trait_impl_error(
-                        self.cfg.input.clone(),
-                        line!() as usize,
-                        &sub,
-                        &sup,
-                        t_loc.loc(),
-                        self.caused_by(),
-                        self.get_simple_type_mismatch_hint(&sup, &sub),
-                    )));
-                }
+            && self.is_trait(&sup)
+            && !self.trait_impl_exists(&sub, &sup)
+        {
+            // to prevent double error reporting
+            lhs.destructive_link(&TyParam::t(Never));
+            let sub = if cfg!(feature = "debug") {
+                sub
+            } else {
+                self.readable_type(sub)
+            };
+            let sup = if cfg!(feature = "debug") {
+                sup
+            } else {
+                self.readable_type(sup)
+            };
+            return Err(EvalErrors::from(EvalError::no_trait_impl_error(
+                self.cfg.input.clone(),
+                line!() as usize,
+                &sub,
+                &sup,
+                t_loc.loc(),
+                self.caused_by(),
+                self.get_simple_type_mismatch_hint(&sup, &sub),
+            )));
+        }
         // if the target can't be found in the supertype, the type will be dereferenced.
         // In many cases, it is still better to determine the type variable than if the target is not found.
         let coerced = self.coerce_tp(lhs.clone(), t_loc)?;
@@ -3927,29 +3925,31 @@ impl Context {
         }
         if let TyParam::FreeVar(fv) = &lhs
             && let Some((sub, sup)) = fv.get_subsup()
-                && self.is_trait(&sup) && !self.trait_impl_exists(&sub, &sup) {
-                    // to prevent double error reporting
-                    lhs.destructive_link(&TyParam::t(Never));
-                    let sub = if cfg!(feature = "debug") {
-                        sub
-                    } else {
-                        self.readable_type(sub)
-                    };
-                    let sup = if cfg!(feature = "debug") {
-                        sup
-                    } else {
-                        self.readable_type(sup)
-                    };
-                    return Err(EvalErrors::from(EvalError::no_trait_impl_error(
-                        self.cfg.input.clone(),
-                        line!() as usize,
-                        &sub,
-                        &sup,
-                        t_loc.loc(),
-                        self.caused_by(),
-                        self.get_simple_type_mismatch_hint(&sup, &sub),
-                    )));
-                }
+            && self.is_trait(&sup)
+            && !self.trait_impl_exists(&sub, &sup)
+        {
+            // to prevent double error reporting
+            lhs.destructive_link(&TyParam::t(Never));
+            let sub = if cfg!(feature = "debug") {
+                sub
+            } else {
+                self.readable_type(sub)
+            };
+            let sup = if cfg!(feature = "debug") {
+                sup
+            } else {
+                self.readable_type(sup)
+            };
+            return Err(EvalErrors::from(EvalError::no_trait_impl_error(
+                self.cfg.input.clone(),
+                line!() as usize,
+                &sub,
+                &sup,
+                t_loc.loc(),
+                self.caused_by(),
+                self.get_simple_type_mismatch_hint(&sup, &sub),
+            )));
+        }
         // if the target can't be found in the supertype, the type will be dereferenced.
         // In many cases, it is still better to determine the type variable than if the target is not found.
         let coerced = self.coerce_tp(lhs.clone(), t_loc)?;
@@ -4278,11 +4278,12 @@ impl Context {
                     let namespace = p.namespace();
                     if let Some(namespace) = self.get_namespace(&namespace)
                         && namespace.name != self.name
-                            && let Some(typ) = p.local_name().and_then(|name| {
-                                namespace.get_tp_t(&TyParam::app(name, args.clone())).ok()
-                            }) {
-                                return Some(typ);
-                            }
+                        && let Some(typ) = p.local_name().and_then(|name| {
+                            namespace.get_tp_t(&TyParam::app(name, args.clone())).ok()
+                        })
+                    {
+                        return Some(typ);
+                    }
                     None
                 })
                 .ok_or_else(|| {

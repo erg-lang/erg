@@ -32,19 +32,19 @@ use erg_common::log;
 use erg_common::set::Set;
 use erg_common::shared::Shared;
 use erg_common::traits::{LimitedDisplay, Locational, StructuralEq};
-use erg_common::{enum_unwrap, fmt_option, ref_addr_eq, set, Str};
+use erg_common::{Str, enum_unwrap, fmt_option, ref_addr_eq, set};
 
 use erg_parser::ast::Expr;
 use erg_parser::token::TokenKind;
 
 pub use const_subr::*;
 use constructors::{callable, dict_t, int_interval, mono};
-use free::{CanbeFree, Constraint, Free, FreeKind, FreeTyVar, HasLevel, Level, GENERIC_LEVEL};
+use free::{CanbeFree, Constraint, Free, FreeKind, FreeTyVar, GENERIC_LEVEL, HasLevel, Level};
 pub use predicate::Predicate;
 pub use typaram::{IntervalOp, TyParam};
-use value::value_set::*;
 pub use value::ValueObj;
 use value::ValueObj::{Inf, NegInf};
+use value::value_set::*;
 pub use vis::*;
 
 use crate::context::eval::UndoableLinkedList;
@@ -967,26 +967,30 @@ impl SubrType {
         for (target, to) in target_and_to {
             for nd in self.non_default_params.iter_mut() {
                 if let Some(name) = nd.name_mut()
-                    && name == target {
-                        *name = to.clone();
-                    }
+                    && name == target
+                {
+                    *name = to.clone();
+                }
             }
             if let Some(var) = self.var_params.as_mut()
                 && let Some(name) = var.name_mut()
-                    && name == target {
-                        *name = to.clone();
-                    }
+                && name == target
+            {
+                *name = to.clone();
+            }
             for d in self.default_params.iter_mut() {
                 if let Some(name) = d.name_mut()
-                    && name == target {
-                        *name = to.clone();
-                    }
+                    && name == target
+                {
+                    *name = to.clone();
+                }
             }
             if let Some(kw_var) = self.kw_var_params.as_mut()
                 && let Some(name) = kw_var.name_mut()
-                    && name == target {
-                        *name = to.clone();
-                    }
+                && name == target
+            {
+                *name = to.clone();
+            }
             *self.return_t = self.return_t.replace_param(&target, &to);
         }
         self
@@ -4551,9 +4555,10 @@ impl Type {
             Self::FreeVar(fv) if fv.is_linked() => fv.unwrap_linked().map(f, tvs),
             Self::FreeVar(fv) => {
                 if let Some(id) = fv.unbound_id()
-                    && let Some(tv) = tvs.get_tv(id) {
-                        return tv;
-                    }
+                    && let Some(tv) = tvs.get_tv(id)
+                {
+                    return tv;
+                }
                 if let Some((sub, sup)) = fv.get_subsup() {
                     fv.dummy_link();
                     let new_sub = f(sub.clone());
@@ -4663,9 +4668,10 @@ impl Type {
             Self::FreeVar(fv) if fv.is_linked() => fv.unwrap_linked()._replace_tp(target, to, tvs),
             Self::FreeVar(fv) => {
                 if let Some(id) = fv.unbound_id()
-                    && let Some(tv) = tvs.get_tv(id) {
-                        return tv;
-                    }
+                    && let Some(tv) = tvs.get_tv(id)
+                {
+                    return tv;
+                }
                 if let Some((sub, sup)) = fv.get_subsup() {
                     fv.dummy_link();
                     let new_sub = sub.clone()._replace_tp(target, to, tvs);
@@ -4780,9 +4786,10 @@ impl Type {
             Self::FreeVar(fv) if fv.is_linked() => fv.unwrap_linked().map_tp(f, tvs),
             Self::FreeVar(fv) => {
                 if let Some(id) = fv.unbound_id()
-                    && let Some(tv) = tvs.get_tv(id) {
-                        return tv;
-                    }
+                    && let Some(tv) = tvs.get_tv(id)
+                {
+                    return tv;
+                }
                 if let Some((sub, sup)) = fv.get_subsup() {
                     fv.dummy_link();
                     let new_sub = sub.clone().map_tp(f, tvs);
@@ -4885,9 +4892,10 @@ impl Type {
             Self::FreeVar(fv) if fv.is_linked() => fv.unwrap_linked().try_map_tp(f, tvs),
             Self::FreeVar(fv) => {
                 if let Some(id) = fv.unbound_id()
-                    && let Some(tv) = tvs.get_tv(id) {
-                        return Ok(tv);
-                    }
+                    && let Some(tv) = tvs.get_tv(id)
+                {
+                    return Ok(tv);
+                }
                 if let Some((sub, sup)) = fv.get_subsup() {
                     fv.dummy_link();
                     let new_sub = sub.clone().try_map_tp(f, tvs)?;

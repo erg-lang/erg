@@ -2,12 +2,12 @@
 //! What is implemented here affects subsequent optimizations,
 //! and `erg_linter` does linting that does not affect optimizations.
 
+use erg_common::Str;
 use erg_common::consts::PYTHON_MODE;
 #[allow(unused_imports)]
 use erg_common::log;
 use erg_common::pathutil::NormalizedPathBuf;
 use erg_common::traits::{Locational, Runnable, Stream};
-use erg_common::Str;
 use erg_parser::ast::AST;
 use erg_parser::build_ast::ASTBuildable;
 use erg_parser::lex::Lexer;
@@ -19,7 +19,7 @@ use crate::ty::{HasType, Type, ValueObj, VisibilityModifier};
 use crate::error::{
     CompileErrors, LowerError, LowerResult, LowerWarning, LowerWarnings, SingleLowerResult,
 };
-use crate::hir::{self, Expr, Signature, HIR};
+use crate::hir::{self, Expr, HIR, Signature};
 use crate::lower::GenericASTLowerer;
 use crate::varinfo::VarInfo;
 
@@ -150,9 +150,10 @@ impl<ASTBuilder: ASTBuildable> GenericASTLowerer<ASTBuilder> {
                     }
                 }
                 if let Some(var_args) = &call.args.var_args
-                    && let Err(ws) = self.block_use_check(&var_args.expr) {
-                        warns.extend(ws);
-                    }
+                    && let Err(ws) = self.block_use_check(&var_args.expr)
+                {
+                    warns.extend(ws);
+                }
                 for arg in call.args.kw_args.iter() {
                     if let Err(ws) = self.block_use_check(&arg.expr) {
                         warns.extend(ws);
@@ -162,11 +163,7 @@ impl<ASTBuilder: ASTBuildable> GenericASTLowerer<ASTBuilder> {
             // TODO: unary, binary, array, ...
             _ => {}
         }
-        if warns.is_empty() {
-            Ok(())
-        } else {
-            Err(warns)
-        }
+        if warns.is_empty() { Ok(()) } else { Err(warns) }
     }
 
     pub(crate) fn inc_ref<L: Locational>(&self, name: &Str, vi: &VarInfo, loc: &L) {

@@ -2,13 +2,13 @@ use std::borrow::Borrow;
 use std::fmt;
 use std::hash::Hash;
 
+use erg_common::Str;
 use erg_common::dict::Dict;
 use erg_common::pathutil::NormalizedPathBuf;
 use erg_common::set::Set;
 use erg_common::shared::{
     MappedRwLockReadGuard, MappedRwLockWriteGuard, RwLockReadGuard, RwLockWriteGuard, Shared,
 };
-use erg_common::Str;
 
 use crate::context::TraitImpl;
 

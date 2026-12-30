@@ -1,18 +1,18 @@
 use std::fs::File;
 use std::io::Write;
 
+use erg_common::Str;
 use erg_common::error::{ErrorDisplay, ErrorKind, MultiErrorDisplay};
 use erg_common::log;
 use erg_common::set::Set as HashSet;
 use erg_common::traits::BlockKind;
 use erg_common::traits::{ExitStatus, Locational, New, Runnable, Stream};
-use erg_common::Str;
 use erg_common::{config::ErgConfig, dict};
 use erg_common::{config::TranspileTarget, dict::Dict as HashMap};
 
-use erg_parser::ast::{ParamPattern, TypeSpec, VarName, AST};
-use erg_parser::token::TokenKind;
 use erg_parser::ParserRunner;
+use erg_parser::ast::{AST, ParamPattern, TypeSpec, VarName};
+use erg_parser::token::TokenKind;
 
 use crate::artifact::{
     BuildRunnable, Buildable, CompleteArtifact, ErrorArtifact, IncompleteArtifact,
@@ -23,8 +23,8 @@ use crate::context::{Context, ContextProvider, ModuleContext};
 use crate::desugar_hir::HIRDesugarer;
 use crate::error::{CompileError, CompileErrors, CompileResult};
 use crate::hir::{
-    Accessor, Args, BinOp, Block, Call, ClassDef, Def, Dict, Expr, Identifier, Lambda, List,
-    Literal, Params, PatchDef, ReDef, Record, Set, Signature, Tuple, UnaryOp, HIR,
+    Accessor, Args, BinOp, Block, Call, ClassDef, Def, Dict, Expr, HIR, Identifier, Lambda, List,
+    Literal, Params, PatchDef, ReDef, Record, Set, Signature, Tuple, UnaryOp,
 };
 use crate::link_hir::HIRLinker;
 use crate::module::SharedCompilerResource;

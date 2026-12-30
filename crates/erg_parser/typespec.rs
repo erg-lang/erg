@@ -2,11 +2,11 @@ use erg_common::error::Location;
 use erg_common::switch_lang;
 use erg_common::traits::{Locational, Stream};
 
+use crate::Parser;
 use crate::ast::*;
 use crate::desugar::Desugarer;
 use crate::error::ParseError;
 use crate::token::TokenKind;
-use crate::Parser;
 
 // The APIs defined below are also used by `ASTLowerer` to interpret expressions as types.
 impl Parser {

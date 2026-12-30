@@ -2,8 +2,8 @@ use proc_macro::TokenStream;
 
 use quote::quote;
 use syn::{
-    punctuated::Punctuated, AngleBracketedGenericArguments, GenericArgument, PathArguments,
-    ReturnType, Type, TypePath, TypeReference, TypeSlice,
+    AngleBracketedGenericArguments, GenericArgument, PathArguments, ReturnType, Type, TypePath,
+    TypeReference, TypeSlice, punctuated::Punctuated,
 };
 
 /// ```rust_

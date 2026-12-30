@@ -1,7 +1,7 @@
+use erg_common::Str;
 use erg_common::error::ErrorDisplay;
 use erg_common::error::ErrorKind;
 use erg_common::traits::{ExitStatus, New, Runnable};
-use erg_common::Str;
 use erg_common::{config::ErgConfig, traits::BlockKind};
 
 use crate::ast::AST;

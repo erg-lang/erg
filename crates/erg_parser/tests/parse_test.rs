@@ -5,9 +5,9 @@ use erg_common::io::Input;
 use erg_common::spawn::exec_new_thread;
 use erg_common::traits::Stream;
 
+use erg_parser::ParserRunner;
 use erg_parser::error::{ErrorArtifact, ParseWarnings, ParserRunnerErrors};
 use erg_parser::lex::Lexer;
-use erg_parser::ParserRunner;
 
 #[test]
 fn parse_args() -> Result<(), ()> {

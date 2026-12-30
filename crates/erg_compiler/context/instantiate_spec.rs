@@ -5,23 +5,23 @@ use erg_common::levenshtein::get_similar_name;
 #[allow(unused)]
 use erg_common::log;
 use erg_common::traits::{Locational, Stream};
-use erg_common::{assume_unreachable, dict, failable_map_mut, fn_name, set, Str};
+use erg_common::{Str, assume_unreachable, dict, failable_map_mut, fn_name, set};
 
 use ast::{
     NonDefaultParamSignature, ParamTySpec, PreDeclTypeSpec, TypeBoundSpec, TypeBoundSpecs, TypeSpec,
 };
+use erg_parser::Parser;
 use erg_parser::ast::{
     self, ConstApp, ConstArgs, ConstExpr, ConstList, ConstSet, Identifier, VarName,
     VisModifierSpec, VisRestriction,
 };
 use erg_parser::token::TokenKind;
-use erg_parser::Parser;
 
 use crate::ty::free::{CanbeFree, Constraint, HasLevel};
 use crate::ty::typaram::{IntervalOp, OpKind, TyParam, TyParamLambda, TyParamOrdering};
 use crate::ty::value::ValueObj;
 use crate::ty::{
-    constructors::*, CastTarget, GuardType, Predicate, RefinementType, VisibilityModifier,
+    CastTarget, GuardType, Predicate, RefinementType, VisibilityModifier, constructors::*,
 };
 use crate::ty::{Field, HasType, ParamTy, SubrKind, SubrType, Type};
 use crate::type_feature_error;
@@ -29,10 +29,10 @@ use crate::varinfo::{AbsLocation, VarInfo};
 use TyParamOrdering::*;
 use Type::*;
 
+use crate::AccessKind;
 use crate::context::instantiate::TyVarCache;
 use crate::context::{Context, DefaultInfo, RegistrationMode};
 use crate::error::{Failable, TyCheckError, TyCheckErrors, TyCheckResult};
-use crate::AccessKind;
 use RegistrationMode::*;
 
 pub fn token_kind_to_op_kind(kind: TokenKind) -> Option<OpKind> {
@@ -191,11 +191,7 @@ impl Context {
                     let tv = named_free_var(lhs.inspect().clone(), self.level, constr);
                     tv_cache.push_or_init_tyvar(lhs, &tv, self)?;
                 }
-                if errs.is_empty() {
-                    Ok(())
-                } else {
-                    Err(errs)
-                }
+                if errs.is_empty() { Ok(()) } else { Err(errs) }
             }
             TypeBoundSpec::WithDefault { .. } => type_feature_error!(
                 self,
@@ -648,11 +644,12 @@ impl Context {
                         None,
                         tmp_tv_cache,
                         not_found_is_qvar,
-                    ) {
-                        return self
-                            .eval_proj(receiver_t, t.inspect().clone(), self.level, predecl)
-                            .map_err(|errs| (Type::Failure, errs));
-                    }
+                    )
+                {
+                    return self
+                        .eval_proj(receiver_t, t.inspect().clone(), self.level, predecl)
+                        .map_err(|errs| (Type::Failure, errs));
+                }
                 let ctxs = self
                     .get_singular_ctxs(namespace.as_ref(), self)
                     .map_err(|errs| (Type::Failure, errs.into()))?;
@@ -762,9 +759,10 @@ impl Context {
                         opt_decl_pt,
                         tmp_tv_cache,
                         not_found_is_qvar,
-                    ) {
-                        return Ok(t);
-                    }
+                    )
+                {
+                    return Ok(t);
+                }
                 if let Some(ctx) = self.get_type_ctx(ident.inspect()) {
                     if let Some((_, vi)) = self.get_var_info(ident.inspect()) {
                         self.inc_ref(ident.inspect(), vi, ident, self);
@@ -1059,9 +1057,10 @@ impl Context {
                             opt_decl_t,
                             tmp_tv_cache,
                             not_found_is_qvar,
-                        ) {
-                            return Ok(t);
-                        }
+                        )
+                    {
+                        return Ok(t);
+                    }
                     if let Some(decl_t) = opt_decl_t {
                         return Ok(decl_t.typ().clone());
                     }
@@ -1345,10 +1344,11 @@ impl Context {
             return Ok(TyParam::t(tyvar));
         }
         if name.is_const()
-            && let Some((_, vi)) = self.get_var_info(name.inspect()) {
-                self.inc_ref(name.inspect(), vi, name, self);
-                return Ok(TyParam::mono(name.inspect()));
-            }
+            && let Some((_, vi)) = self.get_var_info(name.inspect())
+        {
+            self.inc_ref(name.inspect(), vi, name, self);
+            return Ok(TyParam::mono(name.inspect()));
+        }
         Err(TyCheckErrors::from(TyCheckError::no_var_error(
             self.cfg.input.clone(),
             line!() as usize,
@@ -1518,9 +1518,10 @@ impl Context {
                     not_found_is_qvar,
                 )?;
                 if length.is_erased()
-                    && let Ok(elem_t) = self.instantiate_tp_as_type(elem, lis) {
-                        return Ok(TyParam::t(unknown_len_list_t(elem_t)));
-                    }
+                    && let Ok(elem_t) = self.instantiate_tp_as_type(elem, lis)
+                {
+                    return Ok(TyParam::t(unknown_len_list_t(elem_t)));
+                }
                 type_feature_error!(
                     self,
                     lis.loc(),
@@ -2302,7 +2303,7 @@ impl Context {
                         .map_err(|e| {
                             errs.extend(e);
                             (Predicate::Failure, errs)
-                        })
+                        });
                     }
                 }
             }
@@ -2325,7 +2326,7 @@ impl Context {
                         .map_err(|e| {
                             errs.extend(e);
                             (Predicate::Failure, errs)
-                        })
+                        });
                     }
                 }
             }
@@ -2338,7 +2339,7 @@ impl Context {
                 .map_err(|e| {
                     errs.extend(e);
                     (Predicate::Failure, errs)
-                })
+                });
             }
         };
         if errs.is_empty() {

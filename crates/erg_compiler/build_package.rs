@@ -1,7 +1,7 @@
 use std::ffi::OsStr;
 use std::fmt;
-use std::fs::{metadata, remove_file, File};
-use std::io::{stdout, BufRead, BufReader, Write};
+use std::fs::{File, metadata, remove_file};
+use std::io::{BufRead, BufReader, Write, stdout};
 use std::marker::PhantomData;
 use std::option::Option;
 use std::path::Path;
@@ -21,7 +21,7 @@ use erg_common::error::MultiErrorDisplay;
 use erg_common::io::Input;
 #[allow(unused)]
 use erg_common::log;
-use erg_common::pathutil::{mod_name, project_entry_dir_of, NormalizedPathBuf};
+use erg_common::pathutil::{NormalizedPathBuf, mod_name, project_entry_dir_of};
 use erg_common::set::Set;
 use erg_common::spawn::spawn_new_thread;
 use erg_common::str::Str;
@@ -29,11 +29,12 @@ use erg_common::traits::{ExitStatus, New, Runnable, Stream};
 
 use erg_common::vfs::VFS;
 use erg_parser::ast::{
-    ClassAttr, Expr, InlineModule, Module, Record, RecordAttrOrIdent, VarName, AST,
+    AST, ClassAttr, Expr, InlineModule, Module, Record, RecordAttrOrIdent, VarName,
 };
 use erg_parser::build_ast::{ASTBuildable, ASTBuilder as DefaultASTBuilder};
 use erg_parser::parse::SimpleParser;
 
+use crate::GenericHIRBuilder;
 use crate::artifact::{
     BuildRunnable, Buildable, CompleteArtifact, ErrorArtifact, IncompleteArtifact,
 };
@@ -43,7 +44,6 @@ use crate::lower::GenericASTLowerer;
 use crate::module::{ModuleGraph, SharedCompilerResource};
 use crate::ty::ValueObj;
 use crate::varinfo::VarInfo;
-use crate::GenericHIRBuilder;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CheckStatus {
@@ -437,11 +437,7 @@ impl<ASTBuilder: ASTBuildable, HIRBuilder: Buildable>
                 errs.extend(err);
             }
         }
-        if errs.is_empty() {
-            Ok(())
-        } else {
-            Err(errs)
-        }
+        if errs.is_empty() { Ok(()) } else { Err(errs) }
     }
 
     fn check_import(&mut self, expr: &mut Expr, cfg: &ErgConfig) -> ResolveResult<()> {
@@ -454,22 +450,25 @@ impl<ASTBuilder: ASTBuildable, HIRBuilder: Buildable>
                     }
                 }
                 if let Some(var) = call.args.var_args.as_mut()
-                    && let Err(err) = self.check_import(&mut var.expr, cfg) {
-                        errs.extend(err);
-                    }
+                    && let Err(err) = self.check_import(&mut var.expr, cfg)
+                {
+                    errs.extend(err);
+                }
                 for kw in call.args.kw_args.iter_mut() {
                     if let Err(err) = self.check_import(&mut kw.expr, cfg) {
                         errs.extend(err);
                     }
                 }
                 if let Some(kw_var) = call.args.kw_var_args.as_mut()
-                    && let Err(err) = self.check_import(&mut kw_var.expr, cfg) {
-                        errs.extend(err);
-                    }
+                    && let Err(err) = self.check_import(&mut kw_var.expr, cfg)
+                {
+                    errs.extend(err);
+                }
                 if call.additional_operation().is_some_and(|op| op.is_import())
-                    && let Err(err) = self.register(expr, cfg) {
-                        errs.extend(err);
-                    }
+                    && let Err(err) = self.register(expr, cfg)
+                {
+                    errs.extend(err);
+                }
             }
             Expr::Def(def) => {
                 for expr in def.body.block.iter_mut() {
@@ -568,11 +567,7 @@ impl<ASTBuilder: ASTBuildable, HIRBuilder: Buildable>
             }
             _ => {}
         }
-        if errs.is_empty() {
-            Ok(())
-        } else {
-            Err(errs)
-        }
+        if errs.is_empty() { Ok(()) } else { Err(errs) }
     }
 
     fn analysis_in_progress(path: &Path) -> bool {
@@ -637,17 +632,17 @@ impl<ASTBuilder: ASTBuildable, HIRBuilder: Buildable>
                         .cfg
                         .input
                         .resolve_decl_path(Path::new(&__name__[..]), &self.cfg)
-                    {
-                        let size = metadata(&path).or(Err(()))?.len();
-                        // if pylyzer crashed
-                        if !status.success() && size == 0 {
-                            // The presence of the decl file indicates that the analysis is in progress or completed,
-                            // so if pylyzer crashes in the middle of the analysis, delete the file.
-                            remove_file(&path).unwrap();
-                        } else {
-                            return Ok(path);
-                        }
+                {
+                    let size = metadata(&path).or(Err(()))?.len();
+                    // if pylyzer crashed
+                    if !status.success() && size == 0 {
+                        // The presence of the decl file indicates that the analysis is in progress or completed,
+                        // so if pylyzer crashes in the middle of the analysis, delete the file.
+                        remove_file(&path).unwrap();
+                    } else {
+                        return Ok(path);
                     }
+                }
             }
         }
         Err(())
@@ -722,25 +717,26 @@ impl<ASTBuilder: ASTBuildable, HIRBuilder: Buildable>
         };
         let root_import_path = root_path.and_then(|path| cfg.input.resolve_path(path, cfg));
         if let Some(root_import_path) = root_import_path.map(NormalizedPathBuf::from)
-            && project_entry_dir_of(&root_import_path) != project_entry_dir_of(&from_path) {
-                let root_import_cfg = cfg.inherit(root_import_path.to_path_buf());
-                self.shared.graph.add_node_if_none(&root_import_path);
-                let _ = self
-                    .shared
-                    .graph
-                    .inc_ref(&from_path, root_import_path.clone());
-                if root_import_path == from_path
-                    || self.inlines.contains_key(&root_import_path)
-                    || self.asts.contains_key(&root_import_path)
-                {
-                    // pass
-                } else if let Some(mut ast) = self.parse(&root_import_path) {
-                    let _ = self.resolve(&mut ast, &root_import_cfg);
-                    let entry = ASTEntry::new(__name__.clone(), ast);
-                    let prev = self.asts.insert(root_import_path, entry);
-                    debug_assert!(prev.is_none());
-                }
+            && project_entry_dir_of(&root_import_path) != project_entry_dir_of(&from_path)
+        {
+            let root_import_cfg = cfg.inherit(root_import_path.to_path_buf());
+            self.shared.graph.add_node_if_none(&root_import_path);
+            let _ = self
+                .shared
+                .graph
+                .inc_ref(&from_path, root_import_path.clone());
+            if root_import_path == from_path
+                || self.inlines.contains_key(&root_import_path)
+                || self.asts.contains_key(&root_import_path)
+            {
+                // pass
+            } else if let Some(mut ast) = self.parse(&root_import_path) {
+                let _ = self.resolve(&mut ast, &root_import_cfg);
+                let entry = ASTEntry::new(__name__.clone(), ast);
+                let prev = self.asts.insert(root_import_path, entry);
+                debug_assert!(prev.is_none());
             }
+        }
         // root -> a -> b -> a
         // b: submodule
         if let Err(_err) = self.shared.graph.inc_ref(&from_path, import_path.clone()) {

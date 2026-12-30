@@ -1,5 +1,5 @@
 use std::fmt;
-use std::thread::{current, JoinHandle, ThreadId};
+use std::thread::{JoinHandle, ThreadId, current};
 
 use erg_common::config::ErgConfig;
 use erg_common::consts::{DEBUG_MODE, PARALLEL};

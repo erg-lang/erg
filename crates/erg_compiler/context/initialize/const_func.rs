@@ -8,9 +8,9 @@ use erg_common::log;
 use erg_common::traits::Stream;
 use erg_common::{dict, set, set_recursion_limit};
 
+use crate::context::Context;
 use crate::context::eval::UndoableLinkedList;
 use crate::context::initialize::closed_range;
-use crate::context::Context;
 use crate::feature_error;
 use crate::ty::constructors::{and, dict_mut, list_mut, mono, tuple_t, v_enum};
 use crate::ty::value::{EvalValueError, EvalValueResult, GenTypeObj, TypeObj, ValueObj};
@@ -114,7 +114,8 @@ pub(crate) fn inheritable_func(mut args: ValueArgs, _ctx: &Context) -> EvalValue
             if let Some(typ) = gen_type.impls_mut() {
                 match typ.as_mut().map(|x| x.as_mut()) {
                     Some(TypeObj::Generated(inner_gen)) => {
-                        *inner_gen.typ_mut() = and(mem::take(inner_gen.typ_mut()), mono("InheritableType"));
+                        *inner_gen.typ_mut() =
+                            and(mem::take(inner_gen.typ_mut()), mono("InheritableType"));
                     }
                     Some(TypeObj::Builtin { t, .. }) => {
                         *t = and(mem::take(t), mono("InheritableType"));

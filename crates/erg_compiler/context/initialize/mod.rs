@@ -12,6 +12,7 @@ mod traits;
 
 use std::path::PathBuf;
 
+use erg_common::Str;
 use erg_common::config::ErgConfig;
 use erg_common::consts::{DEBUG_MODE, ERG_MODE, PYTHON_MODE};
 use erg_common::dict;
@@ -20,7 +21,6 @@ use erg_common::error::Location;
 #[allow(unused_imports)]
 use erg_common::log;
 use erg_common::pathutil::NormalizedPathBuf;
-use erg_common::Str;
 use erg_common::{set, unique_in_place};
 
 use erg_parser::ast::{DefId, VarName};
@@ -787,9 +787,10 @@ impl Context {
     ) {
         if DEBUG_MODE
             && let Type::Subr(subr) = &t
-                && subr.has_qvar() {
-                    panic!("not quantified subr: {subr}");
-                }
+            && subr.has_qvar()
+        {
+            panic!("not quantified subr: {subr}");
+        }
         let name = if PYTHON_MODE {
             if let Some(py_name) = py_name {
                 VarName::from_static(py_name)
@@ -831,9 +832,10 @@ impl Context {
     ) {
         if cfg!(feature = "debug")
             && let Type::Subr(subr) = &t
-                && subr.has_qvar() {
-                    panic!("not quantified subr: {subr}");
-                }
+            && subr.has_qvar()
+        {
+            panic!("not quantified subr: {subr}");
+        }
         let vi = VarInfo::new(
             t,
             muty,
@@ -943,9 +945,10 @@ impl Context {
                     sig_t: Type::Subr(subr),
                     ..
                 })) = &obj
-                    && subr.has_qvar() {
-                        panic!("not quantified subr: {subr}");
-                    }
+                && subr.has_qvar()
+            {
+                panic!("not quantified subr: {subr}");
+            }
             let t = t.unwrap_or_else(|| v_enum(set! {obj.clone()}));
             // TODO: not all value objects are comparable
             let vi = VarInfo::new(
@@ -980,9 +983,10 @@ impl Context {
                     sig_t: Type::Subr(subr),
                     ..
                 })) = &obj
-                    && subr.has_qvar() {
-                        panic!("not quantified subr: {subr}");
-                    }
+                && subr.has_qvar()
+            {
+                panic!("not quantified subr: {subr}");
+            }
             let t = t.unwrap_or_else(|| v_enum(set! {obj.clone()}));
             let loc = lineno
                 .map(|lineno| Location::range(lineno, 0, lineno, name.len() as u32))
@@ -1374,8 +1378,8 @@ impl Context {
         use std::path::Path;
 
         use crate::hir::{
-            Accessor, Args, Block, Def, DefBody, Expr, Identifier, Module, Params, Signature,
-            SubrSignature, VarSignature, HIR,
+            Accessor, Args, Block, Def, DefBody, Expr, HIR, Identifier, Module, Params, Signature,
+            SubrSignature, VarSignature,
         };
         use erg_parser::ast::{NonDefaultParamSignature, TypeBoundSpecs};
         use erg_parser::token::Token;

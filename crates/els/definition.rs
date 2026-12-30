@@ -43,63 +43,60 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
                 // `{x;} = import "foo"` => jump to `x` of `foo.er`
                 if vi.def_loc.module == Some(util::uri_to_path(uri).into())
                     && vi.def_loc.loc == token.loc()
-                    && let Some(def) = self.get_min::<Def>(uri, pos) {
-                        if def.def_kind().is_import() {
-                            if let Some(mod_uri) =
-                                vi.t.module_path()
-                                    .and_then(|path| Url::from_file_path(path).ok())
+                    && let Some(def) = self.get_min::<Def>(uri, pos)
+                {
+                    if def.def_kind().is_import() {
+                        if let Some(mod_uri) =
+                            vi.t.module_path()
+                                .and_then(|path| Url::from_file_path(path).ok())
+                        {
+                            return Ok(Some(lsp_types::Location::new(
+                                mod_uri,
+                                lsp_types::Range::default(),
+                            )));
+                        } else {
+                            // line of module member definitions may no longer match after the desugaring process
+                            let mod_t = def.body.ref_t();
+                            if let Some((_, vi)) = self
+                                .get_local_ctx(uri, pos)
+                                .first()
+                                .and_then(|ctx| ctx.get_mod_with_t(mod_t))
+                                .and_then(|mod_ctx| mod_ctx.get_var_info(token.inspect()))
                             {
-                                return Ok(Some(lsp_types::Location::new(
-                                    mod_uri,
-                                    lsp_types::Range::default(),
-                                )));
-                            } else {
-                                // line of module member definitions may no longer match after the desugaring process
-                                let mod_t = def.body.ref_t();
-                                if let Some((_, vi)) = self
-                                    .get_local_ctx(uri, pos)
-                                    .first()
-                                    .and_then(|ctx| ctx.get_mod_with_t(mod_t))
-                                    .and_then(|mod_ctx| mod_ctx.get_var_info(token.inspect()))
-                                {
-                                    let Some(path) = vi.def_loc.module.as_ref() else {
-                                        return Ok(None);
-                                    };
-                                    let def_uri = Url::from_file_path(path).unwrap();
-                                    return Ok(Some(lsp_types::Location::new(
-                                        def_uri,
-                                        util::loc_to_range(vi.def_loc.loc).unwrap(),
-                                    )));
-                                }
-                            }
-                        } else if let Some(Expr::Accessor(acc)) = def.body.block.last() {
-                            let vi = acc.var_info();
-                            match (&vi.def_loc.module, util::loc_to_range(vi.def_loc.loc)) {
-                                (Some(path), Some(range)) => {
-                                    let def_uri = NormalizedUrl::try_from(path.as_path()).unwrap();
-                                    let def_file = if PYTHON_MODE {
-                                        let header = self
-                                            .file_cache
-                                            .get_line(&def_uri, 0)
-                                            .unwrap_or_default();
-                                        let py_file = header
-                                            .parse::<PylyzerStatus>()
-                                            .ok()
-                                            .map(|stat| stat.file);
-                                        py_file.unwrap_or(path.to_path_buf())
-                                    } else {
-                                        path.to_path_buf()
-                                    };
-                                    let def_uri = Url::from_file_path(def_file).unwrap();
-                                    return Ok(Some(lsp_types::Location::new(def_uri, range)));
-                                }
-                                _ => {
-                                    self.send_log("not found (maybe builtin)")?;
+                                let Some(path) = vi.def_loc.module.as_ref() else {
                                     return Ok(None);
-                                }
+                                };
+                                let def_uri = Url::from_file_path(path).unwrap();
+                                return Ok(Some(lsp_types::Location::new(
+                                    def_uri,
+                                    util::loc_to_range(vi.def_loc.loc).unwrap(),
+                                )));
+                            }
+                        }
+                    } else if let Some(Expr::Accessor(acc)) = def.body.block.last() {
+                        let vi = acc.var_info();
+                        match (&vi.def_loc.module, util::loc_to_range(vi.def_loc.loc)) {
+                            (Some(path), Some(range)) => {
+                                let def_uri = NormalizedUrl::try_from(path.as_path()).unwrap();
+                                let def_file = if PYTHON_MODE {
+                                    let header =
+                                        self.file_cache.get_line(&def_uri, 0).unwrap_or_default();
+                                    let py_file =
+                                        header.parse::<PylyzerStatus>().ok().map(|stat| stat.file);
+                                    py_file.unwrap_or(path.to_path_buf())
+                                } else {
+                                    path.to_path_buf()
+                                };
+                                let def_uri = Url::from_file_path(def_file).unwrap();
+                                return Ok(Some(lsp_types::Location::new(def_uri, range)));
+                            }
+                            _ => {
+                                self.send_log("not found (maybe builtin)")?;
+                                return Ok(None);
                             }
                         }
                     }
+                }
                 match (vi.def_loc.module, util::loc_to_range(vi.def_loc.loc)) {
                     (Some(path), Some(range)) => {
                         let def_uri = Url::from_file_path(path).unwrap();

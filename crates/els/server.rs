@@ -1,19 +1,19 @@
 use std::any::type_name;
 use std::io;
-use std::io::{stdin, BufRead, Read};
+use std::io::{BufRead, Read, stdin};
 use std::ops::Not;
 use std::panic;
 use std::path::PathBuf;
 use std::str::FromStr;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{mpsc, Arc};
+use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use erg_common::config::{ErgConfig, ErgMode};
 use erg_common::consts::PYTHON_MODE;
 use erg_common::dict::Dict;
 use erg_common::env::erg_path;
-use erg_common::pathutil::{project_entry_dir_of, NormalizedPathBuf};
+use erg_common::pathutil::{NormalizedPathBuf, project_entry_dir_of};
 use erg_common::set::Set;
 use erg_common::shared::{MappedRwLockReadGuard, Shared};
 use erg_common::spawn::{safe_yield, spawn_new_thread};
@@ -59,8 +59,8 @@ use lsp_types::{
 };
 
 use serde::{Deserialize, Serialize};
-use serde_json::json;
 use serde_json::Value;
+use serde_json::json;
 
 use crate::channels::{SendChannels, Sendable, WorkerMessage};
 use crate::completion::CompletionCache;
@@ -68,7 +68,7 @@ use crate::file_cache::FileCache;
 use crate::hir_visitor::{ExprKind, HIRVisitor};
 use crate::message::{ErrorMessage, LSPResult};
 use crate::scheduler::Scheduler;
-use crate::util::{self, loc_to_pos, NormalizedUrl};
+use crate::util::{self, NormalizedUrl, loc_to_pos};
 
 pub const HEALTH_CHECKER_ID: i64 = 10000;
 pub const ASK_AUTO_SAVE_ID: i64 = 10001;
@@ -283,9 +283,10 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
                     disabled_features.push(DefaultFeatures::from(feature));
                 }
             } else if arg == "--enable"
-                && let Some(&feature) = args.next() {
-                    opt_features.push(OptionalFeatures::from(feature));
-                }
+                && let Some(&feature) = args.next()
+            {
+                opt_features.push(OptionalFeatures::from(feature));
+            }
         }
         let external_items = !disabled_features.contains(&DefaultFeatures::DeepCompletion);
         Self {
@@ -440,11 +441,7 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
     }
 
     pub const fn mode(&self) -> &str {
-        if PYTHON_MODE {
-            "pylyzer"
-        } else {
-            "erg"
-        }
+        if PYTHON_MODE { "pylyzer" } else { "erg" }
     }
 
     fn read_line(&self) -> io::Result<String> {

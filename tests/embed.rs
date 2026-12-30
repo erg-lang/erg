@@ -3,10 +3,10 @@ use erg_common::config::ErgConfig;
 use erg_common::error::MultiErrorDisplay;
 use erg_common::fn_name;
 use erg_common::python_util::{env_python_version, exec_py_code_with_output};
-use erg_compiler::artifact::Buildable;
-use erg_compiler::module::SharedCompilerResource;
 use erg_compiler::HIRBuilder;
 use erg_compiler::Transpiler;
+use erg_compiler::artifact::Buildable;
+use erg_compiler::module::SharedCompilerResource;
 
 #[test]
 fn test_vm_embedding() -> Result<(), ()> {
@@ -27,10 +27,11 @@ fn test_transpiler_embedding() -> Result<(), ()> {
         .map_err(|es| {
             es.errors.write_all_stderr();
         })?;
-    assert!(res
-        .object
-        .code()
-        .ends_with("(print)(Str(\"hello\"),end=Str(\"\"),)\n"));
+    assert!(
+        res.object
+            .code()
+            .ends_with("(print)(Str(\"hello\"),end=Str(\"\"),)\n")
+    );
     let res = exec_py_code_with_output(res.object.code(), &[]).map_err(|_| ())?;
     assert!(res.status.success());
     assert_eq!(res.stdout, b"hello");
