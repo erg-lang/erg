@@ -4,9 +4,7 @@ use std::hash::{Hash, Hasher};
 use std::ops::{Add, Deref};
 
 #[cfg(feature = "pylib")]
-use pyo3::prelude::PyAnyMethods;
-#[cfg(feature = "pylib")]
-use pyo3::{FromPyObject, IntoPyObject, PyAny};
+use pyo3::{Borrowed, FromPyObject, IntoPyObject, PyAny, PyErr};
 
 pub type ArcStr = std::sync::Arc<str>;
 
@@ -20,8 +18,9 @@ pub enum Str {
 }
 
 #[cfg(feature = "pylib")]
-impl FromPyObject<'_> for Str {
-    fn extract_bound(ob: &pyo3::Bound<'_, PyAny>) -> pyo3::PyResult<Self> {
+impl FromPyObject<'_, '_> for Str {
+    type Error = PyErr;
+    fn extract(ob: Borrowed<'_, '_, PyAny>) -> Result<Self, Self::Error> {
         let s = ob.extract::<String>()?;
         Ok(Str::Rc(s.into()))
     }
