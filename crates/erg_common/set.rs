@@ -10,9 +10,7 @@ use crate::traits::Immutable;
 use crate::{debug_fmt_iter, fmt_iter, get_hash};
 
 #[cfg(feature = "pylib")]
-use pyo3::prelude::PyAnyMethods;
-#[cfg(feature = "pylib")]
-use pyo3::{Bound, FromPyObject, IntoPyObject, PyAny, Python};
+use pyo3::prelude::*;
 
 #[macro_export]
 macro_rules! set {
@@ -40,11 +38,12 @@ impl<'py, T: Hash + Eq + IntoPyObject<'py>> IntoPyObject<'py> for Set<T> {
 }
 
 #[cfg(feature = "pylib")]
-impl<'source, T> FromPyObject<'source> for Set<T>
+impl<'py, T> FromPyObject<'_, 'py> for Set<T>
 where
-    T: Hash + Eq + FromPyObject<'source>,
+    T: Hash + Eq + FromPyObjectOwned<'py>,
 {
-    fn extract_bound(ob: &pyo3::Bound<'source, PyAny>) -> pyo3::PyResult<Self> {
+    type Error = PyErr;
+    fn extract(ob: Borrowed<'_, 'py, PyAny>) -> Result<Self, Self::Error> {
         Ok(Set {
             elems: ob.extract::<FxHashSet<T>>()?,
         })

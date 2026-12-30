@@ -283,8 +283,9 @@ impl fmt::Display for Location {
 }
 
 #[cfg(feature = "pylib")]
-impl FromPyObject<'_> for Location {
-    fn extract_bound(ob: &Bound<'_, PyAny>) -> PyResult<Self> {
+impl FromPyObject<'_, '_> for Location {
+    type Error = PyErr;
+    fn extract(ob: Borrowed<'_, '_, PyAny>) -> Result<Self, Self::Error> {
         if let Ok(s) = ob.extract::<String>() {
             Ok(s.parse::<Location>().unwrap())
         } else if let Ok(s) = ob.extract::<u32>() {
@@ -299,9 +300,9 @@ impl FromPyObject<'_> for Location {
                 col_end: ce,
             })
         } else {
+            let ty = ob.get_type().name()?;
             Err(PyErr::new::<pyo3::exceptions::PyTypeError, _>(format!(
-                "expected Into<Location>, but got {:?}",
-                ob.get_type().name()?
+                "expected Into<Location>, but got {ty}",
             )))
         }
     }

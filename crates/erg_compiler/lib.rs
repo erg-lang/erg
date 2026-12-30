@@ -82,7 +82,7 @@ impl _Compiler {
         py: Python<'_>,
         code: String,
         mode: &str,
-    ) -> Result<PyObject, error::CompileErrors> {
+    ) -> Result<Py<PyAny>, error::CompileErrors> {
         self.compiler.set_input(Input::str(code));
         let src = self.compiler.cfg_mut().input.read();
         let code = self
@@ -90,7 +90,7 @@ impl _Compiler {
             .compile(src, mode)
             .map(|art| art.object)
             .map_err(|iart| iart.errors)?;
-        let bytes = code.into_bytes(py.version().parse().unwrap());
+        let bytes = code.into_bytes(Python::version_str().parse().unwrap());
         let dict = [("bytes", PyBytes::new(py, &bytes))]
             .into_py_dict(py)
             .unwrap();
@@ -108,7 +108,7 @@ impl _Compiler {
         &mut self,
         py: Python<'_>,
         path: String,
-    ) -> Result<PyObject, error::CompileErrors> {
+    ) -> Result<Py<PyAny>, error::CompileErrors> {
         let code =
             std::fs::read_to_string(&path).unwrap_or_else(|err| panic!("{err}, path: {path}"));
         self._compile(py, code, "exec")
@@ -124,13 +124,13 @@ impl _Compiler {
         py: Python<'_>,
         ast: erg_parser::ast::AST,
         mode: &str,
-    ) -> Result<PyObject, error::CompileErrors> {
+    ) -> Result<Py<PyAny>, error::CompileErrors> {
         let code = self
             .compiler
             .compile_ast(ast, mode)
             .map(|art| art.object)
             .map_err(|iart| iart.errors)?;
-        let bytes = code.into_bytes(py.version().parse().unwrap());
+        let bytes = code.into_bytes(Python::version_str().parse().unwrap());
         let dict = [("bytes", PyBytes::new(py, &bytes))]
             .into_py_dict(py)
             .unwrap();
@@ -155,7 +155,7 @@ fn _compile_with_dependencies(
     mode: &str,
     pkgs: Vec<Package>,
     path: Option<String>,
-) -> Result<PyObject, error::CompileErrors> {
+) -> Result<Py<PyAny>, error::CompileErrors> {
     let mut compiler = _Compiler::new(pkgs, path);
     compiler._compile(py, code, mode)
 }
@@ -172,7 +172,7 @@ fn _compile(
     code: String,
     mode: &str,
     path: Option<String>,
-) -> Result<PyObject, error::CompileErrors> {
+) -> Result<Py<PyAny>, error::CompileErrors> {
     _compile_with_dependencies(py, code, mode, vec![], path)
 }
 
@@ -189,7 +189,7 @@ fn _compile_ast_with_dependencies(
     mode: &str,
     pkgs: Vec<Package>,
     path: Option<String>,
-) -> Result<PyObject, error::CompileErrors> {
+) -> Result<Py<PyAny>, error::CompileErrors> {
     let mut compiler = _Compiler::new(pkgs, path);
     compiler._compile_ast(py, ast, mode)
 }
@@ -206,7 +206,7 @@ fn _compile_ast(
     ast: erg_parser::ast::AST,
     mode: &str,
     path: Option<String>,
-) -> Result<PyObject, error::CompileErrors> {
+) -> Result<Py<PyAny>, error::CompileErrors> {
     _compile_ast_with_dependencies(py, ast, mode, vec![], path)
 }
 
@@ -221,7 +221,7 @@ fn _compile_file_with_dependencies(
     py: Python<'_>,
     path: String,
     pkgs: Vec<Package>,
-) -> Result<PyObject, error::CompileErrors> {
+) -> Result<Py<PyAny>, error::CompileErrors> {
     let code = std::fs::read_to_string(&path).unwrap_or_else(|err| panic!("{err}, path: {path}"));
     _compile_with_dependencies(py, code, "exec", pkgs, Some(path))
 }
@@ -233,7 +233,7 @@ fn _compile_file_with_dependencies(
 #[cfg(feature = "pylib")]
 #[pyfunction]
 #[pyo3(name = "compile_file")]
-fn _compile_file(py: Python<'_>, path: String) -> Result<PyObject, error::CompileErrors> {
+fn _compile_file(py: Python<'_>, path: String) -> Result<Py<PyAny>, error::CompileErrors> {
     _compile_file_with_dependencies(py, path, vec![])
 }
 
@@ -250,10 +250,10 @@ fn _exec_with_dependencies(
     code: String,
     pkgs: Vec<Package>,
     path: Option<String>,
-) -> Result<PyObject, error::CompileErrors> {
+) -> Result<Py<PyAny>, error::CompileErrors> {
     let code = _compile_with_dependencies(py, code, "exec", pkgs, path)?;
     let module = pyo3::types::PyModule::new(py, "<erg>").unwrap();
-    let dic = [("code", code), ("dict", PyObject::from(module.dict()))]
+    let dic = [("code", code), ("dict", Py::<PyAny>::from(module.dict()))]
         .into_py_dict(py)
         .unwrap();
     py.run(c"exec(code, dict)", None, Some(&dic)).unwrap();
@@ -271,7 +271,7 @@ fn _exec(
     py: Python<'_>,
     code: String,
     path: Option<String>,
-) -> Result<PyObject, error::CompileErrors> {
+) -> Result<Py<PyAny>, error::CompileErrors> {
     _exec_with_dependencies(py, code, vec![], path)
 }
 
@@ -286,7 +286,7 @@ fn _exec_file_with_dependencies(
     py: Python<'_>,
     path: String,
     pkgs: Vec<Package>,
-) -> Result<PyObject, error::CompileErrors> {
+) -> Result<Py<PyAny>, error::CompileErrors> {
     let code = std::fs::read_to_string(&path).unwrap_or_else(|err| panic!("{err}, path: {path}"));
     _exec_with_dependencies(py, code, pkgs, Some(path))
 }
@@ -298,7 +298,7 @@ fn _exec_file_with_dependencies(
 #[cfg(feature = "pylib")]
 #[pyfunction]
 #[pyo3(name = "exec_file")]
-fn _exec_file(py: Python<'_>, path: String) -> Result<PyObject, error::CompileErrors> {
+fn _exec_file(py: Python<'_>, path: String) -> Result<Py<PyAny>, error::CompileErrors> {
     _exec_file_with_dependencies(py, path, vec![])
 }
 
@@ -314,10 +314,10 @@ fn _exec_ast_with_dependencies(
     ast: erg_parser::ast::AST,
     pkgs: Vec<Package>,
     path: Option<String>,
-) -> Result<PyObject, error::CompileErrors> {
+) -> Result<Py<PyAny>, error::CompileErrors> {
     let code = _compile_ast_with_dependencies(py, ast, "exec", pkgs, path)?;
     let module = pyo3::types::PyModule::new(py, "<erg>").unwrap();
-    let dic = [("code", code), ("dict", PyObject::from(module.dict()))]
+    let dic = [("code", code), ("dict", Py::<PyAny>::from(module.dict()))]
         .into_py_dict(py)
         .unwrap();
     py.run(c"exec(code, dict)", None, Some(&dic)).unwrap();
@@ -335,7 +335,7 @@ fn _exec_ast(
     py: Python<'_>,
     ast: erg_parser::ast::AST,
     path: Option<String>,
-) -> Result<PyObject, error::CompileErrors> {
+) -> Result<Py<PyAny>, error::CompileErrors> {
     _exec_ast_with_dependencies(py, ast, vec![], path)
 }
 
@@ -346,7 +346,7 @@ fn _exec_ast(
 #[cfg(feature = "pylib")]
 #[pyfunction]
 #[pyo3(name = "__import__")]
-fn _import(py: Python<'_>, name: String) -> Result<PyObject, error::CompileErrors> {
+fn _import(py: Python<'_>, name: String) -> Result<Py<PyAny>, error::CompileErrors> {
     let path = format!("{name}.er");
     let code = std::fs::read_to_string(&path).unwrap_or_else(|err| panic!("{err}, path: {path}"));
     _exec(py, code, Some(path))

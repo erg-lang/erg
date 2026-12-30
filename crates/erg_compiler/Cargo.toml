@@ -24,18 +24,9 @@ traditional_chinese = [
     "erg_common/traditional_chinese",
     "erg_parser/traditional_chinese",
 ]
-unicode = [
-    "erg_common/unicode",
-    "erg_parser/unicode",
-]
-pretty = [
-    "erg_common/pretty",
-    "erg_parser/pretty"
-]
-large_thread = [
-    "erg_common/large_thread",
-    "erg_parser/large_thread",
-]
+unicode = ["erg_common/unicode", "erg_parser/unicode"]
+pretty = ["erg_common/pretty", "erg_parser/pretty"]
+large_thread = ["erg_common/large_thread", "erg_parser/large_thread"]
 py_compat = ["erg_common/py_compat"]
 gal = ["erg_common/gal"]
 els = ["erg_common/els"]
