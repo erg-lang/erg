@@ -3,6 +3,7 @@ pub mod lower;
 pub mod tycheck;
 
 use std::fmt;
+use std::mem;
 
 use erg_common::error::{
     ErrorCore, ErrorDisplay, ErrorKind::*, Location, MultiErrorDisplay, SubMessage,
@@ -640,7 +641,7 @@ impl fmt::Display for CompileErrors {
 
 impl CompileErrors {
     pub fn flush(&mut self) -> Self {
-        Self(self.0.drain(..).collect())
+        Self(mem::take(&mut self.0))
     }
 
     pub fn take(&mut self) -> Self {

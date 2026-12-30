@@ -3,6 +3,7 @@ use std::collections::hash_set::Iter;
 use std::fmt;
 use std::hash::{Hash, Hasher};
 use std::iter::FromIterator;
+use std::mem;
 
 use crate::fxhash::FxHashSet;
 use crate::traits::Immutable;
@@ -323,7 +324,7 @@ impl<T: Hash + Eq> Set<T> {
     #[inline]
     pub fn take_all(&mut self) -> Self {
         Self {
-            elems: self.elems.drain().collect(),
+            elems: mem::take(&mut self.elems),
         }
     }
 
