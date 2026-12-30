@@ -50,8 +50,9 @@ macro_rules! impl_into_py_for_enum {
 macro_rules! impl_from_py_for_enum {
     ($Ty: ty; $($Variant: ident ($inner: ident) $(,)*)*) => {
         #[cfg(feature = "pylib")]
-        impl FromPyObject<'_> for $Ty {
-            fn extract_bound(ob: &pyo3::Bound<'_, PyAny>) -> PyResult<Self> {
+        impl FromPyObject<'_, '_> for $Ty {
+            type Error = PyErr;
+            fn extract(ob: Borrowed<'_, '_, PyAny>) -> Result<Self, Self::Error> {
                 $(if let Ok(extracted) = ob.extract::<$inner>() {
                     return Ok(Self::$Variant(extracted));
                 } else)* {
@@ -64,8 +65,9 @@ macro_rules! impl_from_py_for_enum {
     };
     ($Ty: ty; $($Variant: ident $(,)*)*) => {
         #[cfg(feature = "pylib")]
-        impl FromPyObject<'_> for $Ty {
-            fn extract_bound(ob: &pyo3::Bound<'_, PyAny>) -> PyResult<Self> {
+        impl FromPyObject<'_, '_> for $Ty {
+            type Error = PyErr;
+            fn extract(ob: Borrowed<'_, '_, PyAny>) -> Result<Self, Self::Error> {
                 $(if let Ok(extracted) = ob.extract::<$Variant>() {
                     return Ok(Self::$Variant(extracted));
                 } else)* {
@@ -811,8 +813,9 @@ impl<'py> IntoPyObject<'py> for TypeAppArgsKind {
 }
 
 #[cfg(feature = "pylib")]
-impl FromPyObject<'_> for TypeAppArgsKind {
-    fn extract_bound(ob: &Bound<'_, PyAny>) -> PyResult<Self> {
+impl FromPyObject<'_, '_> for TypeAppArgsKind {
+    type Error = PyErr;
+    fn extract(ob: Borrowed<'_, '_, PyAny>) -> Result<Self, Self::Error> {
         if let Ok(ty) = ob.extract::<TypeSpecWithOp>() {
             Ok(Self::SubtypeOf(Box::new(ty)))
         } else if let Ok(args) = ob.extract::<Args>() {
