@@ -20,6 +20,7 @@ use std::mem;
 use std::ops::{Deref, DerefMut};
 use std::option::Option; // conflicting to Type::Option
 use std::path::Path;
+use std::str::FromStr;
 
 use erg_common::Str;
 use erg_common::config::ErgConfig;
@@ -91,9 +92,9 @@ impl fmt::Display for ControlKind {
     }
 }
 
-impl TryFrom<&str> for ControlKind {
-    type Error = ();
-    fn try_from(s: &str) -> Result<Self, Self::Error> {
+impl FromStr for ControlKind {
+    type Err = ();
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "if" | "if!" => Ok(ControlKind::If),
             "while!" => Ok(ControlKind::While),
@@ -1532,12 +1533,12 @@ impl Context {
     pub fn current_control_flow(&self) -> Option<ControlKind> {
         self.higher_order_caller
             .last()
-            .and_then(|name| ControlKind::try_from(&name[..]).ok())
+            .and_then(|name| ControlKind::from_str(&name[..]).ok())
     }
 
     pub fn control_kind(&self) -> Option<ControlKind> {
         for caller in self.higher_order_caller.iter().rev() {
-            if let Ok(control) = ControlKind::try_from(&caller[..]) {
+            if let Ok(control) = ControlKind::from_str(&caller[..]) {
                 return Some(control);
             }
         }

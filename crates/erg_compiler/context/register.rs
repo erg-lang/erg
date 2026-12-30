@@ -1,5 +1,6 @@
 use std::option::Option;
 use std::path::{Path, PathBuf};
+use std::str::FromStr;
 
 use erg_common::consts::{ERG_MODE, PYTHON_MODE};
 use erg_common::dict::Dict;
@@ -1210,7 +1211,7 @@ impl Context {
         match call
             .obj
             .get_name()
-            .and_then(|s| ControlKind::try_from(&s[..]).ok())
+            .and_then(|s| ControlKind::from_str(&s[..]).ok())
         {
             Some(ControlKind::If) => {
                 let Some(ast::Expr::Lambda(then)) = call.args.nth_or_key(1, "then") else {
@@ -1355,7 +1356,7 @@ impl Context {
         match call
             .obj
             .get_name()
-            .and_then(|s| ControlKind::try_from(&s[..]).ok())
+            .and_then(|s| ControlKind::from_str(&s[..]).ok())
         {
             Some(ControlKind::If) => {
                 let Some(ast::Expr::Lambda(then)) = call.args.nth_or_key(1, "then") else {

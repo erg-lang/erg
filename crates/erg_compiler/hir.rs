@@ -1,6 +1,7 @@
 /// defines High-level Intermediate Representation
 use std::fmt;
 use std::hash::{Hash, Hasher};
+use std::str::FromStr;
 
 use erg_common::consts::ERG_MODE;
 use erg_common::dict::Dict as HashMap;
@@ -1612,7 +1613,7 @@ impl Call {
     pub fn control_kind(&self) -> Option<ControlKind> {
         self.obj
             .show_acc()
-            .and_then(|acc| ControlKind::try_from(&acc[..]).ok())
+            .and_then(|acc| ControlKind::from_str(&acc[..]).ok())
     }
 
     pub fn additional_operation(&self) -> Option<OperationKind> {
