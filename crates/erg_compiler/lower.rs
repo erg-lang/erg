@@ -3566,17 +3566,15 @@ impl<A: ASTBuildable> GenericASTLowerer<A> {
                     Some(ident.inspect()),
                 )?;
             }
-            AscriptionKind::SubtypeOf => {
-                if self.module.context.subtype_of(&ident_vi.t, &spec_t) {
-                    return Err(LowerErrors::from(LowerError::subtyping_error(
-                        self.cfg.input.clone(),
-                        line!() as usize,
-                        &ident_vi.t,
-                        &spec_t,
-                        ident.loc(),
-                        self.module.context.caused_by(),
-                    )));
-                }
+            AscriptionKind::SubtypeOf if self.module.context.subtype_of(&ident_vi.t, &spec_t) => {
+                return Err(LowerErrors::from(LowerError::subtyping_error(
+                    self.cfg.input.clone(),
+                    line!() as usize,
+                    &ident_vi.t,
+                    &spec_t,
+                    ident.loc(),
+                    self.module.context.caused_by(),
+                )));
             }
             _ => {}
         }

@@ -315,10 +315,8 @@ impl Context {
                     (Absolutely, true) => {
                         return (Absolutely, true);
                     }
-                    (Maybe, _) => {
-                        if self.structural_supertype_of(lhs, rhs_sup) {
-                            return (Absolutely, true);
-                        }
+                    (Maybe, _) if self.structural_supertype_of(lhs, rhs_sup) => {
+                        return (Absolutely, true);
                     }
                     _ => {}
                 }

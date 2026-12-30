@@ -789,13 +789,11 @@ impl<Checker: BuildRunnable, Parser: Parsable> Server<Checker, Parser> {
                         io::Error::new(io::ErrorKind::InvalidData, "Couldn't read size")
                     })?);
                 }
-                "content-type:" => {
-                    if header_value != "utf8" && header_value != "utf-8" {
-                        return Err(io::Error::new(
-                            io::ErrorKind::InvalidData,
-                            format!("Content type '{header_value}' is invalid"),
-                        ));
-                    }
+                "content-type:" if header_value != "utf8" && header_value != "utf-8" => {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        format!("Content type '{header_value}' is invalid"),
+                    ));
                 }
                 // Ignore unknown headers (specification doesn't say what to do in this case).
                 _ => (),

@@ -2581,15 +2581,15 @@ impl Context {
             }
             for methods in ty_ctx.methods_list.iter() {
                 match (&methods.typ, &opt_sup) {
-                    (ClassDefType::ImplTrait { impl_trait, .. }, Some(sup)) => {
-                        if !self.supertype_of(impl_trait, sup) {
-                            continue;
-                        }
+                    (ClassDefType::ImplTrait { impl_trait, .. }, Some(sup))
+                        if !self.supertype_of(impl_trait, sup) =>
+                    {
+                        continue;
                     }
-                    (ClassDefType::ImplTrait { impl_trait, .. }, None) => {
-                        if !self.supertype_of(impl_trait, &sub) {
-                            continue;
-                        }
+                    (ClassDefType::ImplTrait { impl_trait, .. }, None)
+                        if !self.supertype_of(impl_trait, &sub) =>
+                    {
+                        continue;
                     }
                     _ => {}
                 }
@@ -3370,10 +3370,8 @@ impl Context {
             // opt_sup: Add(?T), methods.impl_of(): Add(Int)
             // opt_sup: Add([Int; 2]), methods.impl_of(): Add([T; M])
             match (&opt_sup, methods.impl_of()) {
-                (Some(sup), Some(trait_)) => {
-                    if !self.supertype_of(&trait_, sup) {
-                        return Triple::None;
-                    }
+                (Some(sup), Some(trait_)) if !self.supertype_of(&trait_, sup) => {
+                    return Triple::None;
                 }
                 _ => {}
             }

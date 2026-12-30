@@ -618,10 +618,8 @@ impl Context {
                 Ok(()) if acc_kind.matches(vi) => {
                     return Triple::Ok(vi.clone());
                 }
-                Err(err) => {
-                    if !acc_kind.is_local() {
-                        return Triple::Err(err);
-                    }
+                Err(err) if !acc_kind.is_local() => {
+                    return Triple::Err(err);
                 }
                 _ => {}
             }
@@ -685,10 +683,8 @@ impl Context {
                     let vi = self.get_mut_current_scope_var(&ident.name).unwrap();
                     return Some(vi);
                 }
-                Err(_err) => {
-                    if !acc_kind.is_local() {
-                        return None;
-                    }
+                Err(_err) if !acc_kind.is_local() => {
+                    return None;
                 }
                 _ => {}
             }
@@ -723,10 +719,8 @@ impl Context {
                 Ok(()) if acc_kind.matches(vi) => {
                     return Triple::Ok(vi.clone());
                 }
-                Err(err) => {
-                    if !acc_kind.is_local() {
-                        return Triple::Err(err);
-                    }
+                Err(err) if !acc_kind.is_local() => {
+                    return Triple::Err(err);
                 }
                 _ => {}
             }
