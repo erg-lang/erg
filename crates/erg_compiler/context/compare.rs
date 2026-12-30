@@ -1635,22 +1635,16 @@ impl Context {
             (TyParam::List(l), TyParam::List(r)) => {
                 let mut tps = vec![];
                 for (l, r) in l.iter().zip(r.iter()) {
-                    if let Some(tp) = self.union_tp(l, r) {
-                        tps.push(tp);
-                    } else {
-                        return None;
-                    }
+                    let tp = self.union_tp(l, r)?;
+                    tps.push(tp);
                 }
                 Some(TyParam::List(tps))
             }
             (TyParam::Tuple(l), TyParam::Tuple(r)) => {
                 let mut tps = vec![];
                 for (l, r) in l.iter().zip(r.iter()) {
-                    if let Some(tp) = self.union_tp(l, r) {
-                        tps.push(tp);
-                    } else {
-                        return None;
-                    }
+                    let tp = self.union_tp(l, r)?;
+                    tps.push(tp);
                 }
                 Some(TyParam::Tuple(tps))
             }
@@ -1665,15 +1659,9 @@ impl Context {
             (TyParam::Record(l), TyParam::Record(r)) if l.len() == 1 && r.len() == 1 => {
                 let mut tps = Dict::new();
                 for (l_k, l_v) in l.iter() {
-                    if let Some(r_v) = r.get(l_k) {
-                        if let Some(tp) = self.union_tp(l_v, r_v) {
-                            tps.insert(l_k.clone(), tp);
-                        } else {
-                            return None;
-                        }
-                    } else {
-                        return None;
-                    }
+                    let r_v = r.get(l_k)?;
+                    let tp = self.union_tp(l_v, r_v)?;
+                    tps.insert(l_k.clone(), tp);
                 }
                 Some(TyParam::Record(tps))
             }
@@ -1705,11 +1693,8 @@ impl Context {
                 debug_assert_eq!(las.len(), ras.len());
                 let mut unified_args = vec![];
                 for (lp, rp) in las.iter().zip(ras.iter()) {
-                    if let Some(union) = self.union_tp(lp, rp) {
-                        unified_args.push(union);
-                    } else {
-                        return None;
-                    }
+                    let union = self.union_tp(lp, rp)?;
+                    unified_args.push(union);
                 }
                 Some(TyParam::app(ln.clone(), unified_args))
             }
@@ -1948,22 +1933,16 @@ impl Context {
             (TyParam::List(l), TyParam::List(r)) => {
                 let mut tps = vec![];
                 for (l, r) in l.iter().zip(r.iter()) {
-                    if let Some(tp) = self.intersection_tp(l, r) {
-                        tps.push(tp);
-                    } else {
-                        return None;
-                    }
+                    let tp = self.intersection_tp(l, r)?;
+                    tps.push(tp);
                 }
                 Some(TyParam::List(tps))
             }
             (TyParam::Tuple(l), TyParam::Tuple(r)) => {
                 let mut tps = vec![];
                 for (l, r) in l.iter().zip(r.iter()) {
-                    if let Some(tp) = self.intersection_tp(l, r) {
-                        tps.push(tp);
-                    } else {
-                        return None;
-                    }
+                    let tp = self.intersection_tp(l, r)?;
+                    tps.push(tp);
                 }
                 Some(TyParam::Tuple(tps))
             }
@@ -1978,15 +1957,9 @@ impl Context {
             (TyParam::Record(l), TyParam::Record(r)) if l.len() == 1 && r.len() == 1 => {
                 let mut tps = Dict::new();
                 for (l_k, l_v) in l.iter() {
-                    if let Some(r_v) = r.get(l_k) {
-                        if let Some(tp) = self.intersection_tp(l_v, r_v) {
-                            tps.insert(l_k.clone(), tp);
-                        } else {
-                            return None;
-                        }
-                    } else {
-                        return None;
-                    }
+                    let r_v = r.get(l_k)?;
+                    let tp = self.intersection_tp(l_v, r_v)?;
+                    tps.insert(l_k.clone(), tp);
                 }
                 Some(TyParam::Record(tps))
             }
@@ -2023,11 +1996,8 @@ impl Context {
                 debug_assert_eq!(las.len(), ras.len());
                 let mut unified_args = vec![];
                 for (lp, rp) in las.iter().zip(ras.iter()) {
-                    if let Some(intersec) = self.intersection_tp(lp, rp) {
-                        unified_args.push(intersec);
-                    } else {
-                        return None;
-                    }
+                    let intersec = self.intersection_tp(lp, rp)?;
+                    unified_args.push(intersec);
                 }
                 Some(TyParam::app(ln.clone(), unified_args))
             }
