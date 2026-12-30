@@ -314,11 +314,12 @@ impl TyCheckError {
                     None,
                 )],
                 switch_lang!(
-                    "japanese" => format!("ポジショナル引数の数が違います"),
-                    "simplified_chinese" => format!("正则参数的数量不匹配"),
-                    "traditional_chinese" => format!("正則參數的數量不匹配"),
-                    "english" => format!("the number of positional arguments is mismatched"),
-                ),
+                    "japanese" => "ポジショナル引数の数が違います",
+                    "simplified_chinese" => "正则参数的数量不匹配",
+                    "traditional_chinese" => "正則參數的數量不匹配",
+                    "english" => "the number of positional arguments is mismatched",
+                )
+                .to_string(),
                 errno,
                 TypeError,
                 loc,
@@ -362,11 +363,12 @@ impl TyCheckError {
                     None,
                 )],
                 switch_lang!(
-                    "japanese" => format!("引数の数が違います"),
-                    "simplified_chinese" => format!("参数的数量不匹配"),
-                    "traditional_chinese" => format!("參數的數量不匹配"),
-                    "english" => format!("the number of parameters is mismatched"),
-                ),
+                    "japanese" => "引数の数が違います",
+                    "simplified_chinese" => "参数的数量不匹配",
+                    "traditional_chinese" => "參數的數量不匹配",
+                    "english" => "the number of parameters is mismatched",
+                )
+                .to_string(),
                 errno,
                 TypeError,
                 loc,
@@ -692,11 +694,12 @@ passed keyword args:    {kw_args_len}"
                     None,
                 )],
                 switch_lang!(
-                    "japanese" => format!("型の単一化に失敗しました"),
-                    "simplified_chinese" => format!("类型统一失败"),
-                    "traditional_chinese" => format!("類型統一失敗"),
-                    "english" => format!("unification failed"),
-                ),
+                    "japanese" => "型の単一化に失敗しました",
+                    "simplified_chinese" => "类型统一失败",
+                    "traditional_chinese" => "類型統一失敗",
+                    "english" => "unification failed",
+                )
+                .to_string(),
                 errno,
                 TypeError,
                 loc,
@@ -738,11 +741,12 @@ passed keyword args:    {kw_args_len}"
                     None,
                 )],
                 switch_lang!(
-                    "japanese" => format!("型の再単一化に失敗しました"),
-                    "simplified_chinese" => format!("重新统一类型失败"),
-                    "traditional_chinese" => format!("重新統一類型失敗"),
-                    "english" => format!("re-unification failed"),
-                ),
+                    "japanese" => "型の再単一化に失敗しました",
+                    "simplified_chinese" => "重新统一类型失败",
+                    "traditional_chinese" => "重新統一類型失敗",
+                    "english" => "re-unification failed",
+                )
+                .to_string(),
                 errno,
                 TypeError,
                 loc,
@@ -782,20 +786,21 @@ passed keyword args:    {kw_args_len}"
             "simplified_chinese" => "可能是编译器推断失败。请尝试明确指定类型。",
             "traditional_chinese" => "可能是編譯器推斷失敗。請嘗試明確指定類型。",
             "english" => "The type checker may fail to infer types. Please try to explicitly specify the type.",
-        );
+        ).to_string();
         Self::new(
             ErrorCore::new(
                 vec![SubMessage::ambiguous_new(
                     loc,
                     vec![sub_type.to_string(), sup_type.to_string()],
-                    Some(hint.to_string()),
+                    Some(hint),
                 )],
                 switch_lang!(
-                    "japanese" => format!("この式の部分型制約を満たせません"),
-                    "simplified_chinese" => format!("无法满足此表达式中的子类型约束"),
-                    "traditional_chinese" => format!("無法滿足此表達式中的子類型約束"),
-                    "english" => format!("the subtype constraint in this expression cannot be satisfied"),
-                ),
+                    "japanese" => "この式の部分型制約を満たせません",
+                    "simplified_chinese" => "无法满足此表达式中的子类型约束",
+                    "traditional_chinese" => "無法滿足此表達式中的子類型約束",
+                    "english" => "the subtype constraint in this expression cannot be satisfied",
+                )
+                .to_string(),
                 errno,
                 TypeError,
                 loc,
@@ -890,11 +895,12 @@ passed keyword args:    {kw_args_len}"
                     None,
                 )],
                 switch_lang!(
-                    "japanese" => format!("述語式の単一化に失敗しました"),
-                    "simplified_chinese" => format!("无法统一谓词表达式"),
-                    "traditional_chinese" => format!("無法統一謂詞表達式"),
-                    "english" => format!("predicate unification failed"),
-                ),
+                    "japanese" => "述語式の単一化に失敗しました",
+                    "simplified_chinese" => "无法统一谓词表达式",
+                    "traditional_chinese" => "無法統一謂詞表達式",
+                    "english" => "predicate unification failed",
+                )
+                .to_string(),
                 errno,
                 TypeError,
                 loc,
@@ -1373,11 +1379,12 @@ passed keyword args:    {kw_args_len}"
             ErrorCore::new(
                 vec![SubMessage::only_loc(loc)],
                 switch_lang!(
-                    "japanese" => format!("`Self`型はこの場所では使えません"),
-                    "simplified_chinese" => format!("`Self`类型不能用于此处"),
-                    "traditional_chinese" => format!("`Self`類型不能用於此處"),
-                    "english" => format!("`Self` type cannot be used here"),
-                ),
+                    "japanese" => "`Self`型はこの場所では使えません",
+                    "simplified_chinese" => "`Self`类型不能用于此处",
+                    "traditional_chinese" => "`Self`類型不能用於此處",
+                    "english" => "`Self` type cannot be used here",
+                )
+                .to_string(),
                 errno,
                 TypeError,
                 loc,
