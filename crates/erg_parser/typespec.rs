@@ -421,10 +421,13 @@ impl Parser {
                 Ok(TypeSpec::SetWithLen(SetWithLenTypeSpec::new(t_spec, len)))
             }
             Set::Comprehension(set) => {
-                if set.layout.is_none() && set.generators.len() == 1 && set.guard.is_some() {
+                if set.layout.is_none()
+                    && set.generators.len() == 1
+                    && let Some(guard) = set.guard
+                {
                     let (ident, expr) = set.generators.into_iter().next().unwrap();
                     let typ = Self::expr_to_type_spec(expr)?;
-                    let pred = Self::validate_const_expr(*set.guard.unwrap())?;
+                    let pred = Self::validate_const_expr(*guard)?;
                     let refine = RefinementTypeSpec::new(ident.name.into_token(), typ, pred);
                     Ok(TypeSpec::Refinement(refine))
                 } else {
