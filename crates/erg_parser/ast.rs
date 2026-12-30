@@ -18,6 +18,7 @@ use erg_common::{
     impl_stream, impl_traversable_for_enum, impl_try_from_trait_for_enum,
 };
 
+use crate::ast;
 use crate::token::{EQUAL, Token, TokenKind};
 
 #[cfg(not(feature = "pylib"))]
@@ -6568,8 +6569,9 @@ impl Traversable for Def {
     }
 }
 
+// `ast::` is needed: pyo3's `#[pymethods]` expands to its own `struct Def`.
 #[pymethods]
-impl Def {
+impl ast::Def {
     #[staticmethod]
     pub const fn new(sig: Signature, body: DefBody) -> Self {
         Self { sig, body }
