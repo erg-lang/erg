@@ -1,37 +1,348 @@
+'''
+The mathematical constant π = 3.141592..., to available precision.
+'''
+'''erg
+assert 3.14 < math.pi and math.pi < 3.15
+'''
 .pi: Float
+
+'''
+The mathematical constant τ = 6.283185..., to available precision. It is equal to `2 * pi`.
+'''
+'''erg
+assert math.isclose(math.tau, 2.0 * math.pi)
+'''
 .tau: Float
+
+'''
+Euler's number e = 2.718281..., to available precision.
+'''
+'''erg
+assert 2.71 < math.e and math.e < 2.72
+'''
 .e: Float
+
+'''
+Return the sine of `x` (measured in radians).
+'''
+'''erg
+assert math.isclose(math.sin(0.0), 0.0)
+'''
 .sin: Float -> Float
+
+'''
+Return the cosine of `x` (measured in radians).
+'''
+'''erg
+assert math.isclose(math.cos(0.0), 1.0)
+'''
 .cos: Float -> Float
+
+'''
+Return the tangent of `x` (measured in radians).
+'''
+'''erg
+assert math.isclose(math.tan(0.0), 0.0)
+'''
 .tan: Float -> Float
+
+'''
+Return the arc sine (measured in radians) of `x`.
+
+The result is between `-pi/2` and `pi/2`.
+'''
+'''erg
+assert math.isclose(math.asin(0.0), 0.0)
+'''
 .asin: Float -> Float
+
+'''
+Return the arc cosine (measured in radians) of `x`.
+
+The result is between `0` and `pi`.
+'''
+'''erg
+assert math.isclose(math.acos(1.0), 0.0)
+'''
 .acos: Float -> Float
+
+'''
+Return the arc tangent (measured in radians) of `x`.
+
+The result is between `-pi/2` and `pi/2`.
+'''
+'''erg
+assert math.isclose(math.atan(0.0), 0.0)
+'''
 .atan: Float -> Float
+
+'''
+Return the hyperbolic sine of `x`.
+'''
+'''erg
+assert math.isclose(math.sinh(0.0), 0.0)
+'''
 .sinh: Float -> Float
+
+'''
+Return the hyperbolic cosine of `x`.
+'''
+'''erg
+assert math.isclose(math.cosh(0.0), 1.0)
+'''
 .cosh: Float -> Float
+
+'''
+Return the hyperbolic tangent of `x`.
+'''
+'''erg
+assert math.isclose(math.tanh(0.0), 0.0)
+'''
 .tanh: Float -> Float
+
+'''
+Return the inverse hyperbolic sine of `x`.
+'''
+'''erg
+assert math.isclose(math.asinh(0.0), 0.0)
+'''
 .asinh: Float -> Float
+
+'''
+Return the inverse hyperbolic cosine of `x`.
+'''
+'''erg
+assert math.isclose(math.acosh(1.0), 0.0)
+'''
 .acosh: Float -> Float
+
+'''
+Return the inverse hyperbolic tangent of `x`.
+'''
+'''erg
+assert math.isclose(math.atanh(0.0), 0.0)
+'''
 .atanh: Float -> Float
+
+'''
+Return the square root of `x`.
+'''
+'''erg
+assert math.isclose(math.sqrt(9.0), 3.0)
+'''
 .sqrt: Float -> Float
+
+'''
+Return e raised to the power of `x`.
+'''
+'''erg
+assert math.isclose(math.exp(0.0), 1.0)
+'''
 .exp: Float -> Float
+
+'''
+Return the natural logarithm (base e) of `x`.
+'''
+'''erg
+assert math.isclose(math.log(1.0), 0.0)
+'''
 .log: Float -> Float
+
+'''
+Return the base 2 logarithm of `x`.
+'''
+'''erg
+assert math.isclose(math.log2(8.0), 3.0)
+'''
 .log2: Float -> Float
+
+'''
+Return the base 10 logarithm of `x`.
+'''
+'''erg
+assert math.isclose(math.log10(1000.0), 3.0)
+'''
 .log10: Float -> Float
+
+'''
+Return the floor of `x` as an integral.
+
+This is the largest integer <= `x`.
+'''
+'''erg
+assert math.floor(1.5) == 1
+assert math.floor(-1.5) == -2
+'''
 .floor: Float -> Int
+
+'''
+Return the ceiling of `x` as an integral.
+
+This is the smallest integer >= `x`.
+'''
+'''erg
+assert math.ceil(1.5) == 2
+assert math.ceil(-1.5) == -1
+'''
 .ceil: Float -> Int
+
+'''
+Number of ways to choose `k` items from `n` items without repetition and without order.
+
+Evaluates to `n! / (k! * (n - k)!)` when `k <= n` and evaluates to zero when `k > n`.
+'''
+'''erg
+assert math.comb(5, 2) == 10
+'''
 .comb: (n: Int, k: Int) -> Int
+
+'''
+Return a float with the magnitude (absolute value) of `x` but the sign of `y`.
+
+On platforms that support signed zeros, `copysign(1.0, -0.0)` returns `-1.0`.
+'''
+'''erg
+assert math.isclose(math.copysign(1.0, -2.0), -1.0)
+'''
 .copysign: (x: Float, y: Float) -> Float
+
+'''
+Truncate `x` to the nearest integral toward 0.
+'''
+'''erg
+assert math.trunc(1.5) == 1
+assert math.trunc(-1.5) == -1
+'''
 .trunc: Float -> Int
+
+'''
+Return the absolute value of the float `x`.
+'''
+'''erg
+assert math.isclose(math.fabs(-1.5), 1.5)
+'''
 .fabs: (x: Float) -> Float
+
+'''
+Find `n!`.
+'''
+'''erg
+assert math.factorial(5) == 120
+'''
 .factorial: (n: Nat) -> Nat
+
+'''
+Return `fmod(x, y)`, according to platform C.
+
+`x % y` may differ.
+'''
+'''erg
+assert math.isclose(math.fmod(-5.0, 3.0), -2.0)
+'''
 .fmod: (x: Float, y: Float) -> Float
+
+'''
+Return the mantissa and exponent of `x`, as pair `(m, e)`.
+
+`m` is a float and `e` is an int, such that `x = m * 2.**e`.
+If `x` is `0`, `m` and `e` are both `0`. Else `0.5 <= abs(m) < 1.0`.
+'''
+'''erg
+assert math.frexp(8.0) == (0.5, 4)
+'''
 .frexp: (x: Float) -> (Float, Int)
+
+'''
+Return an accurate floating-point sum of values in the `iterable`.
+
+Assumes IEEE-754 floating-point arithmetic.
+'''
+'''erg
+assert math.isclose(math.fsum([0.1, 0.2, 0.3]), 0.6)
+'''
 .fsum: (iterable: Iterable Float) -> Float
+
+'''
+Determine whether two floating-point numbers are close in value.
+
+Parameters:
+* `rel_tol`:
+  maximum difference for being considered "close", relative to the
+  magnitude of the input values
+* `abs_tol`:
+  maximum difference for being considered "close", regardless of the
+  magnitude of the input values
+
+Return `True` if `a` is close in value to `b`, and `False` otherwise.
+
+For the values to be considered close, the difference between them
+must be smaller than at least one of the tolerances.
+
+`-inf`, `inf` and `NaN` behave similarly to the IEEE 754 Standard. That
+is, `NaN` is not close to anything, even itself. `inf` and `-inf` are
+only close to themselves.
+'''
+'''erg
+assert math.isclose(0.1 + 0.2, 0.3)
+assert not math.isclose(1.0, 1.1)
+'''
 .isclose: (a: Float, b: Float, rel_tol := Float, abs_tol := Float) -> Bool
+
+'''
+Return `True` if `x` is neither an infinity nor a NaN, and `False` otherwise.
+'''
+'''erg
+assert math.isfinite(1.0)
+'''
 .isfinite: (x: Float) -> Bool
+
+'''
+Return `True` if `x` is a positive or negative infinity, and `False` otherwise.
+'''
+'''erg
+assert not math.isinf(1.0)
+'''
 .isinf: (x: Float) -> Bool
+
+'''
+Return `True` if `x` is a NaN (not a number), and `False` otherwise.
+'''
+'''erg
+assert not math.isnan(1.0)
+'''
 .isnan: (x: Float) -> Bool
+
+'''
+Return the integer part of the square root of the input.
+'''
+'''erg
+assert math.isqrt(10) == 3
+'''
 .isqrt: (n: Nat) -> Nat
+
+'''
+Number of ways to choose `k` items from `n` items without repetition and with order.
+
+Evaluates to `n! / (n - k)!` when `k <= n` and evaluates to zero when `k > n`.
+
+If `k` is not specified, then `k` defaults to `n` and the function returns `n!`.
+'''
+'''erg
+assert math.perm(5, 2) == 20
+assert math.perm(3) == 6
+'''
 .perm: (n: Nat, k := Nat) -> Nat
+
+'''
+Calculate the product of all the elements in the input `iterable`.
+
+The default `start` value for the product is `1`.
+
+When the `iterable` is empty, return the start value. This function is
+intended specifically for use with numeric values and may reject
+non-numeric types.
+'''
+'''erg
+assert math.prod([2, 3, 4]) == 24
+'''
 .prod: |T <: Mul(T)|(iterable: Iterable(T), start := T) -> T.Output
